@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Play, Pause, RotateCcw, Brain, Volume2 } from "lucide-react";
+import { Play, Pause, RotateCcw, Brain, Volume2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTasks } from "@/hooks/useTasks";
+import { useCreateFocusSession } from "@/hooks/useFocusSessions";
+import { toast } from "sonner";
 
 const focusTips = [
   "Remove phone distractions. Place it in another room.",
@@ -9,6 +12,9 @@ const focusTips = [
   "Close unnecessary browser tabs before starting.",
   "Drink water before your session begins.",
   "Set a clear intention for what you'll accomplish.",
+  "Take a deep breath and commit to focused work.",
+  "Avoid multitasking — focus on one thing at a time.",
+  "If distracted, gently redirect your attention back.",
 ];
 
 export default function FocusMode() {
@@ -16,7 +22,15 @@ export default function FocusMode() {
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [sessionStartTime, setSessionStartTime] = useState<Date | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const { data: tasks } = useTasks();
+  const createFocusSession = useCreateFocusSession();
+
+  const incompleteTasks = tasks?.filter((t) => t.status !== "completed") || [];
+  const selectedTask = tasks?.find((t) => t.id === selectedTaskId);
 
   useEffect(() => {
     if (isRunning) {
@@ -26,6 +40,7 @@ export default function FocusMode() {
             setMinutes((m) => {
               if (m === 0) {
                 setIsRunning(false);
+                handleSessionComplete();
                 return 0;
               }
               return m - 1;
@@ -48,10 +63,39 @@ export default function FocusMode() {
     return () => clearInterval(tipTimer);
   }, []);
 
+  const handleStart = () => {
+    if (!isRunning) {
+      setSessionStartTime(new Date());
+    }
+    setIsRunning(true);
+  };
+
+  const handlePause = () => {
+    setIsRunning(false);
+  };
+
+  const handleSessionComplete = () => {
+    if (sessionStartTime) {
+      const durationMinutes = Math.round((new Date().getTime() - sessionStartTime.getTime()) / 60000);
+      if (durationMinutes > 0) {
+        createFocusSession.mutate({
+          task_id: selectedTaskId || undefined,
+          duration_minutes: durationMinutes,
+        });
+        toast.success(`Focus session completed! ${durationMinutes} minutes logged.`);
+      }
+    }
+    setSessionStartTime(null);
+  };
+
   const reset = () => {
+    if (isRunning && sessionStartTime) {
+      handleSessionComplete();
+    }
     setIsRunning(false);
     setMinutes(45);
     setSeconds(0);
+    setSessionStartTime(null);
   };
 
   const totalSeconds = minutes * 60 + seconds;
@@ -66,10 +110,38 @@ export default function FocusMode() {
         transition={{ duration: 0.6 }}
         className="text-center space-y-8 max-w-md w-full"
       >
-        {/* Current Task */}
+        {/* Task Selection */}
         <div>
           <p className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Current Task</p>
-          <h1 className="text-xl lg:text-2xl font-bold text-foreground">Finish Python Project</h1>
+          {selectedTask ? (
+            <div className="flex items-center justify-center gap-2">
+              <h1 className="text-xl lg:text-2xl font-bold text-foreground">{selectedTask.title}</h1>
+              <button
+                onClick={() => setSelectedTaskId(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                ×
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <h1 className="text-xl lg:text-2xl font-bold text-foreground">Select a Task</h1>
+              <div className="flex flex-wrap justify-center gap-2 mt-4">
+                {incompleteTasks.slice(0, 3).map((task) => (
+                  <button
+                    key={task.id}
+                    onClick={() => setSelectedTaskId(task.id)}
+                    className="px-3 py-1.5 rounded-lg bg-secondary/50 text-sm hover:bg-secondary transition-colors"
+                  >
+                    {task.title}
+                  </button>
+                ))}
+                {incompleteTasks.length === 0 && (
+                  <p className="text-sm text-muted-foreground">No tasks available. Add tasks in Daily Planner.</p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Timer Circle */}
@@ -101,7 +173,7 @@ export default function FocusMode() {
               {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
             </span>
             <span className="text-xs text-muted-foreground mt-2">
-              {isRunning ? "Focusing..." : "Ready"}
+              {isRunning ? "Focusing..." : sessionStartTime ? "Paused" : "Ready"}
             </span>
           </div>
         </div>
@@ -117,8 +189,9 @@ export default function FocusMode() {
             <RotateCcw className="h-4 w-4" />
           </Button>
           <Button
-            onClick={() => setIsRunning(!isRunning)}
+            onClick={isRunning ? handlePause : handleStart}
             className="h-14 w-14 rounded-full"
+            disabled={!selectedTaskId && incompleteTasks.length > 0}
           >
             {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
           </Button>
@@ -130,6 +203,18 @@ export default function FocusMode() {
             <Volume2 className="h-4 w-4" />
           </Button>
         </div>
+
+        {/* Session Indicator */}
+        {sessionStartTime && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex items-center justify-center gap-2 text-xs text-primary"
+          >
+            <CheckCircle2 className="h-3 w-3" />
+            Session in progress — will be saved when completed
+          </motion.div>
+        )}
 
         {/* AI Tip */}
         <motion.div

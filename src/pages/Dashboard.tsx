@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useChiefAI } from "@/hooks/useChiefAI";
+import { useAuth } from "@/hooks/useAuth";
+import { useTasks } from "@/hooks/useTasks";
+import { useGoals } from "@/hooks/useGoals";
+import { useFocusStats } from "@/hooks/useFocusSessions";
 import { supabase } from "@/integrations/supabase/client";
 
 const fadeUp = {
@@ -28,41 +32,39 @@ const fadeUp = {
 };
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const [userName, setUserName] = useState("there");
   const [aiAdvice, setAiAdvice] = useState<string>("");
   const [isLoadingAdvice, setIsLoadingAdvice] = useState(false);
   const { getStrategicAdvice } = useChiefAI();
 
-  // Sample data - in production this would come from the database
-  const focusTasks = [
-    { title: "Finish Python project", priority: "high", time: "2h" },
-    { title: "Watch ML lecture", priority: "medium", time: "1h" },
-    { title: "Workout session", priority: "low", time: "45m" },
-  ];
+  const { data: tasks, isLoading: tasksLoading } = useTasks();
+  const { data: goals, isLoading: goalsLoading } = useGoals();
+  const { totalHours, avgHoursPerDay } = useFocusStats();
 
-  const staticAdvice = [
-    { text: "You scheduled too many tasks today. Focus on deep work first.", icon: AlertTriangle, color: "text-chief-amber" },
-    { text: "Your main goal is AI learning but today's tasks don't fully support it.", icon: Target, color: "text-chief-purple" },
-    { text: "Your peak focus time is 9am – 12pm. Schedule deep work then.", icon: Clock, color: "text-chief-blue" },
-  ];
+  const incompleteTasks = tasks?.filter((t) => t.status !== "completed") || [];
+  const completedTasks = tasks?.filter((t) => t.status === "completed") || [];
+  const topTasks = incompleteTasks.slice(0, 3);
+
+  const avgGoalProgress = goals?.length
+    ? Math.round(goals.reduce((acc, g) => acc + g.progress, 0) / goals.length)
+    : 0;
 
   useEffect(() => {
     const fetchUserProfile = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("display_name")
-          .eq("id", user.id)
-          .single();
-        
-        if (profile?.display_name) {
-          setUserName(profile.display_name);
-        }
+      if (!user) return;
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("display_name")
+        .eq("id", user.id)
+        .single();
+
+      if (profile?.display_name) {
+        setUserName(profile.display_name);
       }
     };
     fetchUserProfile();
-  }, []);
+  }, [user]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -74,21 +76,38 @@ export default function Dashboard() {
   const fetchDailyAdvice = async () => {
     setIsLoadingAdvice(true);
     setAiAdvice("");
-    
+
+    const taskTitles = incompleteTasks.map((t) => t.title).join(", ") || "no tasks";
+    const goalTitles = goals?.map((g) => g.title).join(", ") || "no goals";
+
     await getStrategicAdvice(
-      `Give me a brief daily strategic briefing. Consider it's ${getGreeting().toLowerCase()} and I have these tasks today: ${focusTasks.map(t => t.title).join(", ")}. 
+      `Give me a brief daily strategic briefing. It's ${getGreeting().toLowerCase()}.
       
-      Give me 2-3 short, actionable insights about:
-      1. What I should prioritize
-      2. Any concerns about my schedule
-      3. One strategic tip for the day
-      
-      Keep it very concise - max 3-4 sentences total.`,
+My tasks today: ${taskTitles}
+My goals: ${goalTitles}
+Goal progress: ${avgGoalProgress}%
+
+Give me 2-3 short, actionable insights about:
+1. What I should prioritize today
+2. Any concerns about my schedule or goal alignment
+3. One strategic tip for maximum impact
+
+Keep it very concise - max 3-4 sentences total.`,
       (chunk) => setAiAdvice((prev) => prev + chunk)
     );
-    
+
     setIsLoadingAdvice(false);
   };
+
+  const isLoading = tasksLoading || goalsLoading;
+
+  if (isLoading) {
+    return (
+      <div className="p-6 lg:p-8 flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -109,10 +128,10 @@ export default function Dashboard() {
       {/* Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Focus Hours", value: "3.5h", icon: Clock, color: "text-chief-blue", bg: "bg-chief-blue/10" },
-          { label: "Tasks Done", value: "7/12", icon: CheckCircle2, color: "text-primary", bg: "bg-primary/10" },
-          { label: "Productivity", value: "78%", icon: TrendingUp, color: "text-chief-amber", bg: "bg-chief-amber/10" },
-          { label: "Goal Alignment", value: "62%", icon: Target, color: "text-chief-purple", bg: "bg-chief-purple/10" },
+          { label: "Focus Hours", value: `${totalHours}h`, icon: Clock, color: "text-chief-blue", bg: "bg-chief-blue/10" },
+          { label: "Tasks Done", value: `${completedTasks.length}/${tasks?.length || 0}`, icon: CheckCircle2, color: "text-primary", bg: "bg-primary/10" },
+          { label: "Avg Focus/Day", value: `${avgHoursPerDay}h`, icon: TrendingUp, color: "text-chief-amber", bg: "bg-chief-amber/10" },
+          { label: "Goal Progress", value: `${avgGoalProgress}%`, icon: Target, color: "text-chief-purple", bg: "bg-chief-purple/10" },
         ].map((stat, i) => (
           <motion.div
             key={stat.label}
@@ -154,27 +173,38 @@ export default function Dashboard() {
             </Link>
           </div>
           <div className="space-y-3">
-            {focusTasks.map((task, i) => (
-              <div
-                key={task.title}
-                className="flex items-center gap-3 p-3 rounded-lg bg-secondary/40 hover:bg-secondary/60 transition-colors group"
-              >
-                <span className="text-xs font-mono text-muted-foreground w-5">
-                  {i + 1}.
-                </span>
-                <span className="flex-1 text-sm text-foreground">{task.title}</span>
-                <span className={`text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full ${
-                  task.priority === "high"
-                    ? "bg-chief-rose/10 text-chief-rose"
-                    : task.priority === "medium"
-                    ? "bg-chief-amber/10 text-chief-amber"
-                    : "bg-muted text-muted-foreground"
-                }`}>
-                  {task.priority}
-                </span>
-                <span className="text-xs text-muted-foreground">{task.time}</span>
+            {topTasks.length === 0 ? (
+              <div className="text-center py-6">
+                <Clock className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">No tasks yet.</p>
+                <Link to="/app/planner">
+                  <Button variant="outline" size="sm" className="mt-2">
+                    Add Tasks
+                  </Button>
+                </Link>
               </div>
-            ))}
+            ) : (
+              topTasks.map((task, i) => (
+                <div
+                  key={task.id}
+                  className="flex items-center gap-3 p-3 rounded-lg bg-secondary/40 hover:bg-secondary/60 transition-colors group"
+                >
+                  <span className="text-xs font-mono text-muted-foreground w-5">
+                    {i + 1}.
+                  </span>
+                  <span className="flex-1 text-sm text-foreground">{task.title}</span>
+                  <span className={`text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full ${
+                    task.priority === "high"
+                      ? "bg-chief-rose/10 text-chief-rose"
+                      : task.priority === "medium"
+                      ? "bg-chief-amber/10 text-chief-amber"
+                      : "bg-muted text-muted-foreground"
+                  }`}>
+                    {task.priority}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </motion.div>
 
@@ -205,7 +235,7 @@ export default function Dashboard() {
               )}
             </Button>
           </div>
-          
+
           {aiAdvice ? (
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
               <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
@@ -214,14 +244,14 @@ export default function Dashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {staticAdvice.map((advice, i) => (
-                <div key={i} className="flex gap-3 p-3 rounded-lg bg-secondary/30">
-                  <advice.icon className={`h-4 w-4 mt-0.5 flex-shrink-0 ${advice.color}`} />
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {advice.text}
-                  </p>
-                </div>
-              ))}
+              <div className="flex gap-3 p-3 rounded-lg bg-secondary/30">
+                <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0 text-chief-amber" />
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {incompleteTasks.length > 5
+                    ? "You have many tasks today. Focus on high-impact items first."
+                    : "Add your tasks to get personalized advice."}
+                </p>
+              </div>
               <Button
                 variant="outline"
                 size="sm"
@@ -241,7 +271,7 @@ export default function Dashboard() {
         </motion.div>
       </div>
 
-      {/* Weekly Strategy */}
+      {/* Goals Overview */}
       <motion.div
         custom={6}
         variants={fadeUp}
@@ -251,34 +281,34 @@ export default function Dashboard() {
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-chief-purple" />
-            <h2 className="text-sm font-semibold text-foreground">Weekly Chief Report</h2>
+            <Target className="h-4 w-4 text-chief-purple" />
+            <h2 className="text-sm font-semibold text-foreground">Goal Progress</h2>
           </div>
-          <Link to="/app/analytics">
+          <Link to="/app/goals">
             <Button variant="ghost" size="sm" className="text-xs gap-1">
-              View full report <ArrowRight className="h-3 w-3" />
+              View all <ArrowRight className="h-3 w-3" />
             </Button>
           </Link>
         </div>
-        <div className="grid grid-cols-3 gap-4">
-          <div className="text-center p-3 rounded-lg bg-secondary/30">
-            <p className="text-xl font-bold text-foreground">21h</p>
-            <p className="text-[11px] text-muted-foreground mt-1">Focus Hours</p>
+        {goals?.length === 0 ? (
+          <div className="text-center py-4">
+            <p className="text-sm text-muted-foreground">No goals yet.</p>
+            <Link to="/app/goals">
+              <Button variant="outline" size="sm" className="mt-2">
+                Add Goals
+              </Button>
+            </Link>
           </div>
-          <div className="text-center p-3 rounded-lg bg-secondary/30">
-            <p className="text-xl font-bold text-foreground">14</p>
-            <p className="text-[11px] text-muted-foreground mt-1">Tasks Completed</p>
+        ) : (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {goals?.slice(0, 4).map((goal) => (
+              <div key={goal.id} className="text-center p-3 rounded-lg bg-secondary/30">
+                <p className="text-xl font-bold text-foreground">{goal.progress}%</p>
+                <p className="text-[11px] text-muted-foreground mt-1 truncate">{goal.title}</p>
+              </div>
+            ))}
           </div>
-          <div className="text-center p-3 rounded-lg bg-secondary/30">
-            <p className="text-xl font-bold text-foreground">62%</p>
-            <p className="text-[11px] text-muted-foreground mt-1">Goal Progress</p>
-          </div>
-        </div>
-        <div className="mt-4 p-3 rounded-lg bg-primary/5 border border-primary/10">
-          <p className="text-xs text-muted-foreground">
-            <span className="text-primary font-medium">AI Insight:</span> Spend more time on skill building this week. Your learning goal is only at 45% completion.
-          </p>
-        </div>
+        )}
       </motion.div>
 
       {/* Quick Actions */}

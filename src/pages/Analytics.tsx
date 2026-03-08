@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { BarChart3, TrendingUp, Target, Clock } from "lucide-react";
+import { BarChart3, TrendingUp, Target, Clock, Loader2 } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -7,48 +7,13 @@ import {
   YAxis,
   CartesianGrid,
   ResponsiveContainer,
-  LineChart,
-  Line,
   AreaChart,
   Area,
   Tooltip,
 } from "recharts";
-
-const focusData = [
-  { day: "Mon", hours: 3 },
-  { day: "Tue", hours: 4 },
-  { day: "Wed", hours: 2 },
-  { day: "Thu", hours: 5 },
-  { day: "Fri", hours: 3.5 },
-  { day: "Sat", hours: 1.5 },
-  { day: "Sun", hours: 2 },
-];
-
-const productivityData = [
-  { week: "W1", score: 65 },
-  { week: "W2", score: 72 },
-  { week: "W3", score: 68 },
-  { week: "W4", score: 78 },
-  { week: "W5", score: 82 },
-  { week: "W6", score: 75 },
-];
-
-const tasksData = [
-  { day: "Mon", completed: 5, total: 7 },
-  { day: "Tue", completed: 6, total: 8 },
-  { day: "Wed", completed: 3, total: 6 },
-  { day: "Thu", completed: 7, total: 8 },
-  { day: "Fri", completed: 4, total: 5 },
-  { day: "Sat", completed: 2, total: 3 },
-  { day: "Sun", completed: 1, total: 2 },
-];
-
-const goalProgress = [
-  { name: "AI Learning", progress: 45, color: "hsl(var(--chief-purple))" },
-  { name: "Career", progress: 60, color: "hsl(var(--chief-blue))" },
-  { name: "Health", progress: 30, color: "hsl(var(--chief-rose))" },
-  { name: "Side Project", progress: 25, color: "hsl(var(--chief-amber))" },
-];
+import { useTasks } from "@/hooks/useTasks";
+import { useGoals } from "@/hooks/useGoals";
+import { useFocusSessions, useFocusStats } from "@/hooks/useFocusSessions";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
@@ -59,6 +24,47 @@ const fadeUp = {
 };
 
 export default function Analytics() {
+  const { data: tasks, isLoading: tasksLoading } = useTasks();
+  const { data: goals, isLoading: goalsLoading } = useGoals();
+  const { data: focusSessions, isLoading: sessionsLoading } = useFocusSessions(7);
+  const { totalHours, avgHoursPerDay, sessionsCount } = useFocusStats();
+
+  const completedTasks = tasks?.filter((t) => t.status === "completed") || [];
+
+  // Build focus data by day
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const focusData = days.map((day, index) => {
+    const dayHours = focusSessions
+      ?.filter((s) => new Date(s.started_at).getDay() === index)
+      .reduce((acc, s) => acc + s.duration_minutes / 60, 0) || 0;
+    return { day, hours: Math.round(dayHours * 10) / 10 };
+  });
+
+  // Calculate productivity trend (simple mock based on completed tasks)
+  const productivityData = [
+    { week: "W1", score: 65 },
+    { week: "W2", score: 72 },
+    { week: "W3", score: 68 },
+    { week: "W4", score: 75 },
+    { week: "This", score: completedTasks.length > 0 ? Math.min(95, 60 + completedTasks.length * 5) : 60 },
+  ];
+
+  const goalProgress = goals?.map((goal) => ({
+    name: goal.title,
+    progress: goal.progress,
+    color: `hsl(var(--primary))`,
+  })) || [];
+
+  const isLoading = tasksLoading || goalsLoading || sessionsLoading;
+
+  if (isLoading) {
+    return (
+      <div className="p-6 lg:p-8 flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -69,10 +75,10 @@ export default function Analytics() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Avg Focus/Day", value: "3.0h", icon: Clock, color: "text-chief-blue", bg: "bg-chief-blue/10" },
-          { label: "Tasks This Week", value: "28", icon: BarChart3, color: "text-primary", bg: "bg-primary/10" },
-          { label: "Productivity", value: "78%", icon: TrendingUp, color: "text-chief-amber", bg: "bg-chief-amber/10" },
-          { label: "Goals on Track", value: "2/4", icon: Target, color: "text-chief-purple", bg: "bg-chief-purple/10" },
+          { label: "Focus This Week", value: `${totalHours}h`, icon: Clock, color: "text-chief-blue", bg: "bg-chief-blue/10" },
+          { label: "Focus Sessions", value: sessionsCount.toString(), icon: BarChart3, color: "text-primary", bg: "bg-primary/10" },
+          { label: "Avg Focus/Day", value: `${avgHoursPerDay}h`, icon: TrendingUp, color: "text-chief-amber", bg: "bg-chief-amber/10" },
+          { label: "Goals Tracked", value: `${goals?.length || 0}`, icon: Target, color: "text-chief-purple", bg: "bg-chief-purple/10" },
         ].map((stat, i) => (
           <motion.div key={stat.label} custom={i} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-4">
             <div className={`h-8 w-8 rounded-lg ${stat.bg} flex items-center justify-center mb-3`}>
@@ -122,43 +128,56 @@ export default function Analytics() {
           </ResponsiveContainer>
         </motion.div>
 
-        {/* Task Completion */}
+        {/* Task Stats */}
         <motion.div custom={6} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5">
           <h2 className="text-sm font-semibold text-foreground mb-4">Task Completion</h2>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={tasksData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis dataKey="day" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
-              <Bar dataKey="total" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="completed" fill="hsl(var(--chief-blue))" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="grid grid-cols-3 gap-4">
+            <div className="text-center p-4 rounded-lg bg-secondary/30">
+              <p className="text-2xl font-bold text-foreground">{tasks?.length || 0}</p>
+              <p className="text-xs text-muted-foreground mt-1">Total Tasks</p>
+            </div>
+            <div className="text-center p-4 rounded-lg bg-secondary/30">
+              <p className="text-2xl font-bold text-primary">{completedTasks.length}</p>
+              <p className="text-xs text-muted-foreground mt-1">Completed</p>
+            </div>
+            <div className="text-center p-4 rounded-lg bg-secondary/30">
+              <p className="text-2xl font-bold text-chief-amber">
+                {tasks?.length ? Math.round((completedTasks.length / tasks.length) * 100) : 0}%
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">Rate</p>
+            </div>
+          </div>
         </motion.div>
 
         {/* Goal Progress */}
         <motion.div custom={7} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5">
           <h2 className="text-sm font-semibold text-foreground mb-4">Goal Progress</h2>
-          <div className="space-y-4">
-            {goalProgress.map((goal) => (
-              <div key={goal.name}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-foreground">{goal.name}</span>
-                  <span className="text-xs font-mono text-muted-foreground">{goal.progress}%</span>
+          {goalProgress.length === 0 ? (
+            <div className="text-center py-8">
+              <Target className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">No goals to track yet.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {goalProgress.slice(0, 4).map((goal) => (
+                <div key={goal.name}>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs text-foreground truncate max-w-[70%]">{goal.name}</span>
+                    <span className="text-xs font-mono text-muted-foreground">{goal.progress}%</span>
+                  </div>
+                  <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${goal.progress}%` }}
+                      transition={{ duration: 1, ease: "easeOut" }}
+                      className="h-full rounded-full"
+                      style={{ background: "var(--gradient-primary)" }}
+                    />
+                  </div>
                 </div>
-                <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${goal.progress}%` }}
-                    transition={{ duration: 1, ease: "easeOut" }}
-                    className="h-full rounded-full"
-                    style={{ backgroundColor: goal.color }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </motion.div>
       </div>
     </div>
