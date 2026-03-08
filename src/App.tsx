@@ -21,6 +21,11 @@ import LifeScorePage from "./pages/LifeScorePage";
 import SettingsPage from "./pages/SettingsPage";
 import HabitsPage from "./pages/HabitsPage";
 import VoiceNotesPage from "./pages/VoiceNotesPage";
+import TemplateLibrary from "./pages/TemplateLibrary";
+import DeveloperPage from "./pages/DeveloperPage";
+import TeamsPage from "./pages/TeamsPage";
+import ReferralsPage from "./pages/ReferralsPage";
+import IntegrationsPage from "./pages/IntegrationsPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
