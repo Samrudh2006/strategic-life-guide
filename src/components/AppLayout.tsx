@@ -19,7 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <ThemeToggle size="sm" />
           </header>
           {/* Mobile header */}
-          <header className="h-12 flex md:hidden items-center justify-between border-b border-border/30 px-4 bg-background/60 backdrop-blur-2xl sticky top-0 z-10">
+          <header className="h-12 flex md:hidden items-center justify-between border-b border-border/30 px-4 bg-background sticky top-0 z-10">
             <div className="w-8" />
             <span className="text-sm font-bold font-display text-foreground">
               Chief<span className="text-primary">AI</span>
