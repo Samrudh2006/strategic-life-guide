@@ -14,7 +14,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <AppSidebar />
         </div>
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-12 hidden md:flex items-center justify-between border-b border-border/30 px-4 bg-background/60 backdrop-blur-2xl sticky top-0 z-10">
+          <header className="h-12 hidden md:flex items-center justify-between border-b border-border/30 px-4 bg-background/80 backdrop-blur-xl sticky top-0 z-10">
             <SidebarTrigger className="text-muted-foreground hover:text-foreground transition-colors" />
             <ThemeToggle size="sm" />
           </header>
