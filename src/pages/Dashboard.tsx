@@ -262,8 +262,8 @@ Keep each bullet to 1 short sentence.`,
           goals={goals?.map(g => ({ title: g.title, progress: g.progress })) || []}
           completedCount={completedTasks.length}
           totalCount={tasks?.length || 0}
-          totalHours={totalHours}
-          avgHoursPerDay={avgHoursPerDay}
+          totalHours={parseFloat(totalHours) || 0}
+          avgHoursPerDay={parseFloat(avgHoursPerDay) || 0}
         />
       </div>
 
