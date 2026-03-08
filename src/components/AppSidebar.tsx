@@ -1,15 +1,6 @@
 import {
-  LayoutDashboard,
-  Target,
-  CalendarDays,
-  Focus,
-  BarChart3,
-  Settings,
-  Brain,
-  Sparkles,
-  LogOut,
-  FileText,
-  Map,
+  LayoutDashboard, Target, CalendarDays, Focus, BarChart3, Settings,
+  Brain, Sparkles, LogOut, FileText, Map, ChevronRight,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -17,16 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarHeader,
-  SidebarFooter,
-  useSidebar,
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem,
+  SidebarHeader, SidebarFooter, useSidebar,
 } from "@/components/ui/sidebar";
 
 const navItems = [
@@ -53,18 +37,18 @@ export function AppSidebar() {
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarHeader className="p-4">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border/50">
+      <SidebarHeader className="p-4 pb-6">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 border border-primary/20 shadow-[0_0_15px_-5px_hsl(var(--primary)/0.3)]">
             <Brain className="h-5 w-5 text-primary" />
           </div>
           {!collapsed && (
             <div>
-              <h1 className="text-base font-bold tracking-tight text-sidebar-accent-foreground">
+              <h1 className="text-base font-bold font-display tracking-tight text-sidebar-accent-foreground">
                 Chief<span className="text-primary">AI</span>
               </h1>
-              <p className="text-[10px] text-sidebar-foreground tracking-widest uppercase">
+              <p className="text-[9px] text-sidebar-foreground tracking-[0.15em] uppercase">
                 AI Chief of Staff
               </p>
             </div>
@@ -72,10 +56,10 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2">
+      <SidebarContent className="px-3">
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="space-y-0.5">
               {navItems.map((item) => {
                 const isActive = location.pathname === item.url;
                 return (
@@ -84,10 +68,10 @@ export function AppSidebar() {
                       <NavLink
                         to={item.url}
                         end
-                        className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ${
+                        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-300 ${
                           isActive
-                            ? "bg-primary/10 text-primary font-medium"
-                            : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                            ? "bg-primary/10 text-primary font-medium border border-primary/15 shadow-[0_0_10px_-3px_hsl(var(--primary)/0.2)]"
+                            : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground border border-transparent"
                         }`}
                         activeClassName=""
                       >
@@ -105,10 +89,10 @@ export function AppSidebar() {
 
       <SidebarFooter className="p-4 space-y-3">
         {!collapsed && (
-          <div className="glass-card rounded-lg p-3">
-            <div className="flex items-center gap-2 mb-1">
+          <div className="glass-card rounded-xl p-3.5 glow-border">
+            <div className="flex items-center gap-2 mb-1.5">
               <Sparkles className="h-3.5 w-3.5 text-chief-amber" />
-              <span className="text-xs font-medium text-foreground">Chief Advice</span>
+              <span className="text-[10px] font-medium text-foreground uppercase tracking-wider">Chief Tip</span>
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               Focus on deep work in the morning for maximum impact.
@@ -119,7 +103,7 @@ export function AppSidebar() {
           variant="ghost"
           size="sm"
           onClick={handleLogout}
-          className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive"
+          className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive transition-colors duration-300"
         >
           <LogOut className="h-4 w-4" />
           {!collapsed && <span>Sign Out</span>}

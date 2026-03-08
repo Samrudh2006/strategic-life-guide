@@ -7,10 +7,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen flex w-full">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-12 flex items-center border-b border-border/50 px-4 bg-background/80 backdrop-blur-sm sticky top-0 z-10">
-            <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
+          <header className="h-12 flex items-center border-b border-border/30 px-4 bg-background/60 backdrop-blur-2xl sticky top-0 z-10">
+            <SidebarTrigger className="text-muted-foreground hover:text-foreground transition-colors" />
           </header>
-          <main className="flex-1 overflow-auto">
+          <main className="flex-1 overflow-auto noise-bg">
             {children}
           </main>
         </div>
