@@ -17,6 +17,7 @@ import Analytics from "./pages/Analytics";
 import DecisionSimulator from "./pages/DecisionSimulator";
 import WeeklyReport from "./pages/WeeklyReport";
 import LifeProgressMap from "./pages/LifeProgressMap";
+import LifeScorePage from "./pages/LifeScorePage";
 import SettingsPage from "./pages/SettingsPage";
 import HabitsPage from "./pages/HabitsPage";
 import NotFound from "./pages/NotFound";
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/app/decisions" element={<ProtectedRoute><DecisionSimulator /></ProtectedRoute>} />
             <Route path="/app/report" element={<ProtectedRoute><WeeklyReport /></ProtectedRoute>} />
             <Route path="/app/life-map" element={<ProtectedRoute><LifeProgressMap /></ProtectedRoute>} />
+            <Route path="/app/life-score" element={<ProtectedRoute><LifeScorePage /></ProtectedRoute>} />
             <Route path="/app/habits" element={<ProtectedRoute><HabitsPage /></ProtectedRoute>} />
             <Route path="/app/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
 

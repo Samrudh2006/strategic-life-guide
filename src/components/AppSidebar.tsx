@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   LayoutDashboard, Target, CalendarDays, Focus, BarChart3, Settings,
-  Brain, Sparkles, LogOut, FileText, Map, ChevronRight, Flame,
+  Brain, Sparkles, LogOut, FileText, Map, ChevronRight, Flame, Star,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -18,12 +18,13 @@ import {
 const navItems = [
   { title: "Dashboard", url: "/app", icon: LayoutDashboard },
   { title: "Goals", url: "/app/goals", icon: Target },
-  { title: "Daily Planner", url: "/app/planner", icon: CalendarDays },
+  { title: "AI Planner", url: "/app/planner", icon: CalendarDays },
   { title: "Focus Mode", url: "/app/focus", icon: Focus },
   { title: "Decisions", url: "/app/decisions", icon: Brain },
   { title: "Analytics", url: "/app/analytics", icon: BarChart3 },
   { title: "Weekly Report", url: "/app/report", icon: FileText },
   { title: "Habits", url: "/app/habits", icon: Flame },
+  { title: "Life Score™", url: "/app/life-score", icon: Star },
   { title: "Life Map", url: "/app/life-map", icon: Map },
   { title: "Settings", url: "/app/settings", icon: Settings },
 ];
