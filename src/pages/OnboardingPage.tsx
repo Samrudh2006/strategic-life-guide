@@ -10,47 +10,47 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const goalCategories = [
-  { id: "career", label: "Career Growth", icon: Briefcase, color: "text-chief-blue", bg: "bg-chief-blue/10", border: "border-chief-blue/20" },
-  { id: "learning", label: "Learning & Skills", icon: GraduationCap, color: "text-chief-purple", bg: "bg-chief-purple/10", border: "border-chief-purple/20" },
-  { id: "health", label: "Health & Fitness", icon: Heart, color: "text-chief-rose", bg: "bg-chief-rose/10", border: "border-chief-rose/20" },
-  { id: "startup", label: "Build a Startup", icon: Rocket, color: "text-primary", bg: "bg-primary/10", border: "border-primary/20" },
-  { id: "finance", label: "Financial Goals", icon: DollarSign, color: "text-chief-amber", bg: "bg-chief-amber/10", border: "border-chief-amber/20" },
-  { id: "life", label: "Life Balance", icon: Target, color: "text-chief-cyan", bg: "bg-chief-cyan/10", border: "border-chief-cyan/20" },
+  { id: "career", label: "Career Growth", icon: Briefcase, color: "text-chief-blue", bg: "bg-chief-blue/10", gradient: "from-chief-blue/20 to-chief-blue/5" },
+  { id: "learning", label: "Learning & Skills", icon: GraduationCap, color: "text-chief-purple", bg: "bg-chief-purple/10", gradient: "from-chief-purple/20 to-chief-purple/5" },
+  { id: "health", label: "Health & Fitness", icon: Heart, color: "text-chief-rose", bg: "bg-chief-rose/10", gradient: "from-chief-rose/20 to-chief-rose/5" },
+  { id: "startup", label: "Build a Startup", icon: Rocket, color: "text-primary", bg: "bg-primary/10", gradient: "from-primary/20 to-primary/5" },
+  { id: "finance", label: "Financial Goals", icon: DollarSign, color: "text-chief-amber", bg: "bg-chief-amber/10", gradient: "from-chief-amber/20 to-chief-amber/5" },
+  { id: "life", label: "Life Balance", icon: Target, color: "text-chief-cyan", bg: "bg-chief-cyan/10", gradient: "from-chief-cyan/20 to-chief-cyan/5" },
 ];
 
 const focusHoursOptions = [
-  { value: 2, label: "2h", desc: "Light focus", emoji: "🌱" },
-  { value: 4, label: "4h", desc: "Balanced", emoji: "⚡" },
-  { value: 6, label: "6h", desc: "Deep work", emoji: "🔥" },
-  { value: 8, label: "8h+", desc: "Intensive", emoji: "🚀" },
+  { value: 2, label: "2h", desc: "Light focus — great for beginners", emoji: "🌱", ring: "border-chief-cyan/30" },
+  { value: 4, label: "4h", desc: "Balanced deep work sessions", emoji: "⚡", ring: "border-chief-blue/30" },
+  { value: 6, label: "6h", desc: "Serious productivity mode", emoji: "🔥", ring: "border-chief-amber/30" },
+  { value: 8, label: "8h+", desc: "Maximum intensity", emoji: "🚀", ring: "border-chief-rose/30" },
 ];
 
 const peakHoursOptions = [
-  { value: "morning", label: "Morning", desc: "6am – 12pm", icon: Sun, color: "text-chief-amber", bg: "bg-chief-amber/10" },
-  { value: "afternoon", label: "Afternoon", desc: "12pm – 6pm", icon: Zap, color: "text-primary", bg: "bg-primary/10" },
-  { value: "evening", label: "Evening", desc: "6pm – 12am", icon: Moon, color: "text-chief-purple", bg: "bg-chief-purple/10" },
+  { value: "morning", label: "Morning Person", desc: "6am – 12pm", subtext: "Early bird gets the worm", icon: Sun, color: "text-chief-amber", bg: "bg-chief-amber/10", gradient: "from-chief-amber/15 to-transparent" },
+  { value: "afternoon", label: "Afternoon Power", desc: "12pm – 6pm", subtext: "Post-lunch productivity surge", icon: Zap, color: "text-primary", bg: "bg-primary/10", gradient: "from-primary/15 to-transparent" },
+  { value: "evening", label: "Night Owl", desc: "6pm – 12am", subtext: "Creative energy after dark", icon: Moon, color: "text-chief-purple", bg: "bg-chief-purple/10", gradient: "from-chief-purple/15 to-transparent" },
 ];
 
 const challengeOptions = [
-  { text: "Procrastination", emoji: "😴" },
-  { text: "Too many distractions", emoji: "📱" },
-  { text: "Lack of clear priorities", emoji: "🧭" },
-  { text: "Poor time estimation", emoji: "⏰" },
-  { text: "Burnout & overwork", emoji: "😮‍💨" },
-  { text: "Staying consistent", emoji: "📉" },
+  { text: "Procrastination", emoji: "😴", desc: "Putting things off constantly" },
+  { text: "Too many distractions", emoji: "📱", desc: "Can't focus for long" },
+  { text: "Lack of clear priorities", emoji: "🧭", desc: "Don't know what matters most" },
+  { text: "Poor time estimation", emoji: "⏰", desc: "Always underestimating tasks" },
+  { text: "Burnout & overwork", emoji: "😮‍💨", desc: "Working too hard, too long" },
+  { text: "Staying consistent", emoji: "📉", desc: "Can't maintain habits" },
 ];
 
 const steps = [
-  { id: 1, title: "Your Goals", subtitle: "Select the areas you want to level up" },
-  { id: 2, title: "Focus Capacity", subtitle: "How many deep work hours per day?" },
-  { id: 3, title: "Peak Energy", subtitle: "When does your brain perform best?" },
+  { id: 1, title: "Your Goals", subtitle: "What areas of life do you want to level up?" },
+  { id: 2, title: "Focus Capacity", subtitle: "How many deep work hours can you commit daily?" },
+  { id: 3, title: "Peak Energy", subtitle: "When does your brain perform at its best?" },
   { id: 4, title: "Challenges", subtitle: "What obstacles should your AI Chief know about?" },
 ];
 
 const slideVariants = {
-  enter: (direction: number) => ({ x: direction > 0 ? 80 : -80, opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (direction: number) => ({ x: direction > 0 ? -80 : 80, opacity: 0 }),
+  enter: (direction: number) => ({ x: direction > 0 ? 60 : -60, opacity: 0, scale: 0.98 }),
+  center: { x: 0, opacity: 1, scale: 1 },
+  exit: (direction: number) => ({ x: direction > 0 ? -60 : 60, opacity: 0, scale: 0.98 }),
 };
 
 export default function OnboardingPage() {
@@ -71,52 +71,29 @@ export default function OnboardingPage() {
     checkAuth();
   }, [navigate]);
 
-  const toggleGoal = (id: string) => {
+  const toggleGoal = (id: string) =>
     setSelectedGoals((prev) => prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id]);
-  };
 
-  const toggleChallenge = (challenge: string) => {
+  const toggleChallenge = (challenge: string) =>
     setChallenges((prev) => prev.includes(challenge) ? prev.filter((c) => c !== challenge) : [...prev, challenge]);
-  };
 
-  const handleNext = () => {
-    if (currentStep < 4) {
-      setDirection(1);
-      setCurrentStep((prev) => prev + 1);
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 1) {
-      setDirection(-1);
-      setCurrentStep((prev) => prev - 1);
-    }
-  };
+  const handleNext = () => { if (currentStep < 4) { setDirection(1); setCurrentStep((p) => p + 1); } };
+  const handleBack = () => { if (currentStep > 1) { setDirection(-1); setCurrentStep((p) => p - 1); } };
 
   const handleComplete = async () => {
     setLoading(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
-
       const { error: prefError } = await supabase.from("user_preferences").upsert({
-        user_id: user.id,
-        main_goals: selectedGoals,
-        focus_hours: focusHours,
-        peak_hours: peakHours,
-        challenges: challenges,
+        user_id: user.id, main_goals: selectedGoals, focus_hours: focusHours, peak_hours: peakHours, challenges,
       });
       if (prefError) throw prefError;
-
       const { error: profileError } = await supabase.from("profiles").upsert({
-        id: user.id,
-        display_name: user.user_metadata?.display_name || "User",
-        email: user.email,
-        focus_hours_per_day: focusHours,
-        onboarding_completed: true,
+        id: user.id, display_name: user.user_metadata?.display_name || "User",
+        email: user.email, focus_hours_per_day: focusHours, onboarding_completed: true,
       });
       if (profileError) throw profileError;
-
       toast.success("Welcome to ChiefAI! Your AI Chief of Staff is ready.");
       navigate("/app");
     } catch (error: any) {
@@ -137,30 +114,42 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-6 py-12 relative noise-bg overflow-hidden">
-      {/* Ambient background */}
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-primary/4 blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-chief-purple/4 blur-[120px] pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-chief-amber/3 blur-[100px] pointer-events-none" />
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 relative noise-bg overflow-hidden">
+      {/* Animated ambient orbs */}
+      <motion.div
+        animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
+        transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-1/4 left-1/4 w-[400px] h-[400px] rounded-full bg-primary/5 blur-[150px] pointer-events-none"
+      />
+      <motion.div
+        animate={{ x: [0, -20, 0], y: [0, 30, 0] }}
+        transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-chief-purple/5 blur-[120px] pointer-events-none"
+      />
+      <motion.div
+        animate={{ scale: [1, 1.1, 1] }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-60 h-60 rounded-full bg-chief-amber/4 blur-[100px] pointer-events-none"
+      />
 
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] as const }}
         className="w-full max-w-2xl relative z-10"
       >
         {/* Header */}
-        <div className="text-center mb-10">
+        <div className="text-center mb-8 sm:mb-10">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex items-center gap-3 mb-6"
+            transition={{ delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }}
+            className="inline-flex items-center gap-3 mb-5"
           >
-            <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_0_30px_-8px_hsl(var(--primary)/0.3)]">
-              <Brain className="h-7 w-7 text-primary" />
+            <div className="h-11 w-11 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shadow-[0_0_30px_-8px_hsl(var(--primary)/0.3)] animate-glow-pulse">
+              <Brain className="h-6 w-6 text-primary" />
             </div>
-            <span className="text-2xl font-bold font-display tracking-tight">
+            <span className="text-xl font-bold font-display tracking-tight">
               Chief<span className="text-primary">AI</span>
             </span>
           </motion.div>
@@ -168,47 +157,65 @@ export default function OnboardingPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="text-2xl lg:text-3xl font-bold font-display"
+            className="text-xl sm:text-2xl lg:text-3xl font-bold font-display"
           >
             Let's configure your <span className="gradient-text">AI Chief of Staff</span>
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="text-muted-foreground mt-2 text-sm"
-          >
-            {steps[currentStep - 1].subtitle}
-          </motion.p>
         </div>
 
-        {/* Progress Bar */}
-        <div className="flex items-center gap-3 mb-8">
+        {/* Progress Steps */}
+        <div className="flex items-center gap-2 mb-6 px-2">
           {steps.map((step, i) => (
-            <div key={step.id} className="flex-1 relative">
-              <motion.div
-                className="h-2 rounded-full bg-secondary overflow-hidden"
-              >
+            <div key={step.id} className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
                 <motion.div
-                  initial={{ width: "0%" }}
-                  animate={{ width: currentStep > step.id ? "100%" : currentStep === step.id ? "50%" : "0%" }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                  className="h-full rounded-full"
-                  style={{ background: "var(--gradient-primary)" }}
-                />
-              </motion.div>
-              <span className={`absolute -bottom-5 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-wider font-medium transition-colors duration-300 ${
-                currentStep >= step.id ? "text-primary" : "text-muted-foreground/50"
+                  animate={{
+                    scale: currentStep === step.id ? 1.1 : 1,
+                    backgroundColor: currentStep >= step.id ? "hsl(var(--primary))" : "hsl(var(--secondary))",
+                  }}
+                  transition={{ duration: 0.3 }}
+                  className="h-7 w-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                  style={{
+                    color: currentStep >= step.id ? "hsl(var(--primary-foreground))" : "hsl(var(--muted-foreground))",
+                    boxShadow: currentStep === step.id ? "0 0 15px -3px hsl(var(--primary) / 0.4)" : "none",
+                  }}
+                >
+                  {currentStep > step.id ? <CheckCircle2 className="h-3.5 w-3.5" /> : step.id}
+                </motion.div>
+                {i < steps.length - 1 && (
+                  <div className="flex-1 h-0.5 bg-secondary rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: "0%" }}
+                      animate={{ width: currentStep > step.id ? "100%" : "0%" }}
+                      transition={{ duration: 0.5, ease: "easeOut" }}
+                      className="h-full rounded-full bg-primary"
+                    />
+                  </div>
+                )}
+              </div>
+              <p className={`text-[9px] sm:text-[10px] font-medium transition-colors duration-300 ${
+                currentStep >= step.id ? "text-foreground" : "text-muted-foreground/40"
               }`}>
                 {step.title}
-              </span>
+              </p>
             </div>
           ))}
         </div>
 
         {/* Step Content */}
-        <div className="glass-card rounded-2xl p-8 glow-border mt-10 min-h-[340px]">
+        <div className="glass-card rounded-2xl p-5 sm:p-8 glow-border min-h-[380px] relative overflow-hidden">
+          {/* Step subtitle */}
+          <motion.p
+            key={currentStep}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-sm text-muted-foreground mb-6 text-center"
+          >
+            {steps[currentStep - 1].subtitle}
+          </motion.p>
+
           <AnimatePresence mode="wait" custom={direction}>
+            {/* Step 1: Goals */}
             {currentStep === 1 && (
               <motion.div
                 key="step1"
@@ -217,44 +224,45 @@ export default function OnboardingPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-6"
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
               >
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <h2 className="text-lg font-semibold font-display">{steps[0].title}</h2>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {goalCategories.map((goal, i) => (
-                    <motion.button
-                      key={goal.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                      onClick={() => toggleGoal(goal.id)}
-                      className={`p-4 rounded-xl border-2 transition-all duration-300 group relative overflow-hidden ${
-                        selectedGoals.includes(goal.id)
-                          ? `border-primary/50 ${goal.bg} shadow-[0_0_15px_-5px_hsl(var(--primary)/0.3)]`
-                          : "border-border/50 hover:border-primary/30 hover:bg-secondary/30"
-                      }`}
-                    >
-                      {selectedGoals.includes(goal.id) && (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="absolute top-2 right-2"
-                        >
-                          <CheckCircle2 className="h-4 w-4 text-primary" />
-                        </motion.div>
-                      )}
-                      <goal.icon className={`h-6 w-6 mx-auto mb-2 ${goal.color} group-hover:scale-110 transition-transform duration-300`} />
-                      <span className="text-sm font-medium">{goal.label}</span>
-                    </motion.button>
-                  ))}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {goalCategories.map((goal, i) => {
+                    const selected = selectedGoals.includes(goal.id);
+                    return (
+                      <motion.button
+                        key={goal.id}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.06 }}
+                        onClick={() => toggleGoal(goal.id)}
+                        className={`relative p-4 sm:p-5 rounded-xl border-2 transition-all duration-300 group text-center overflow-hidden ${
+                          selected
+                            ? "border-primary/40 shadow-[0_0_20px_-5px_hsl(var(--primary)/0.25)]"
+                            : "border-border/40 hover:border-primary/20 hover:shadow-[0_0_15px_-8px_hsl(var(--primary)/0.15)]"
+                        }`}
+                      >
+                        {/* Gradient background on select */}
+                        <div className={`absolute inset-0 bg-gradient-to-b ${goal.gradient} transition-opacity duration-300 ${
+                          selected ? "opacity-100" : "opacity-0 group-hover:opacity-50"
+                        }`} />
+                        {selected && (
+                          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute top-2 right-2 z-10">
+                            <CheckCircle2 className="h-4 w-4 text-primary" />
+                          </motion.div>
+                        )}
+                        <div className="relative z-10">
+                          <goal.icon className={`h-7 w-7 mx-auto mb-2.5 ${goal.color} group-hover:scale-110 transition-transform duration-300`} />
+                          <span className="text-xs sm:text-sm font-medium block">{goal.label}</span>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </motion.div>
             )}
 
+            {/* Step 2: Focus Hours */}
             {currentStep === 2 && (
               <motion.div
                 key="step2"
@@ -263,36 +271,46 @@ export default function OnboardingPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-6"
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
               >
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-chief-blue" />
-                  <h2 className="text-lg font-semibold font-display">{steps[1].title}</h2>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  {focusHoursOptions.map((option, i) => (
-                    <motion.button
-                      key={option.value}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: i * 0.06 }}
-                      onClick={() => setFocusHours(option.value)}
-                      className={`p-5 rounded-xl border-2 transition-all duration-300 text-center ${
-                        focusHours === option.value
-                          ? "border-primary/50 bg-primary/10 shadow-[0_0_15px_-5px_hsl(var(--primary)/0.3)]"
-                          : "border-border/50 hover:border-primary/30 hover:bg-secondary/30"
-                      }`}
-                    >
-                      <span className="text-2xl mb-2 block">{option.emoji}</span>
-                      <span className="text-xl font-bold font-display block">{option.label}</span>
-                      <p className="text-xs text-muted-foreground mt-1">{option.desc}</p>
-                    </motion.button>
-                  ))}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  {focusHoursOptions.map((option, i) => {
+                    const selected = focusHours === option.value;
+                    return (
+                      <motion.button
+                        key={option.value}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: i * 0.07 }}
+                        onClick={() => setFocusHours(option.value)}
+                        className={`p-5 sm:p-6 rounded-xl border-2 transition-all duration-300 text-center relative overflow-hidden ${
+                          selected
+                            ? `border-primary/40 shadow-[0_0_20px_-5px_hsl(var(--primary)/0.25)]`
+                            : "border-border/40 hover:border-primary/20"
+                        }`}
+                      >
+                        {selected && (
+                          <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent" />
+                        )}
+                        <div className="relative z-10">
+                          <motion.span
+                            className="text-3xl sm:text-4xl block mb-2"
+                            animate={selected ? { scale: [1, 1.15, 1] } : {}}
+                            transition={{ duration: 0.4 }}
+                          >
+                            {option.emoji}
+                          </motion.span>
+                          <span className="text-xl sm:text-2xl font-bold font-display block">{option.label}</span>
+                          <p className="text-[11px] sm:text-xs text-muted-foreground mt-2 leading-relaxed">{option.desc}</p>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </motion.div>
             )}
 
+            {/* Step 3: Peak Energy */}
             {currentStep === 3 && (
               <motion.div
                 key="step3"
@@ -301,36 +319,50 @@ export default function OnboardingPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-6"
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
               >
-                <div className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-chief-amber" />
-                  <h2 className="text-lg font-semibold font-display">{steps[2].title}</h2>
-                </div>
-                <div className="grid grid-cols-3 gap-4">
-                  {peakHoursOptions.map((option, i) => (
-                    <motion.button
-                      key={option.value}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.08 }}
-                      onClick={() => setPeakHours(option.value)}
-                      className={`p-5 rounded-xl border-2 transition-all duration-300 text-center ${
-                        peakHours === option.value
-                          ? `border-primary/50 ${option.bg} shadow-[0_0_15px_-5px_hsl(var(--primary)/0.3)]`
-                          : "border-border/50 hover:border-primary/30 hover:bg-secondary/30"
-                      }`}
-                    >
-                      <option.icon className={`h-7 w-7 mx-auto mb-2 ${option.color}`} />
-                      <span className="text-sm font-bold block">{option.label}</span>
-                      <p className="text-[11px] text-muted-foreground mt-1">{option.desc}</p>
-                    </motion.button>
-                  ))}
+                <div className="space-y-3">
+                  {peakHoursOptions.map((option, i) => {
+                    const selected = peakHours === option.value;
+                    return (
+                      <motion.button
+                        key={option.value}
+                        initial={{ opacity: 0, x: -15 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                        onClick={() => setPeakHours(option.value)}
+                        className={`w-full p-5 rounded-xl border-2 transition-all duration-300 text-left flex items-center gap-4 relative overflow-hidden ${
+                          selected
+                            ? `border-primary/40 shadow-[0_0_20px_-5px_hsl(var(--primary)/0.25)]`
+                            : "border-border/40 hover:border-primary/20"
+                        }`}
+                      >
+                        {selected && (
+                          <div className={`absolute inset-0 bg-gradient-to-r ${option.gradient}`} />
+                        )}
+                        <div className={`relative z-10 h-12 w-12 rounded-xl ${option.bg} flex items-center justify-center flex-shrink-0 ${
+                          selected ? "scale-110" : ""
+                        } transition-transform duration-300`}>
+                          <option.icon className={`h-6 w-6 ${option.color}`} />
+                        </div>
+                        <div className="relative z-10 flex-1">
+                          <span className="text-sm font-bold font-display block">{option.label}</span>
+                          <span className="text-xs text-muted-foreground">{option.desc}</span>
+                          <span className="text-[10px] text-muted-foreground/60 block mt-0.5">{option.subtext}</span>
+                        </div>
+                        {selected && (
+                          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="relative z-10">
+                            <CheckCircle2 className="h-5 w-5 text-primary" />
+                          </motion.div>
+                        )}
+                      </motion.button>
+                    );
+                  })}
                 </div>
               </motion.div>
             )}
 
+            {/* Step 4: Challenges */}
             {currentStep === 4 && (
               <motion.div
                 key="step4"
@@ -339,64 +371,76 @@ export default function OnboardingPage() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-6"
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as const }}
               >
-                <div className="flex items-center gap-2">
-                  <Target className="h-4 w-4 text-chief-rose" />
-                  <h2 className="text-lg font-semibold font-display">{steps[3].title}</h2>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {challengeOptions.map((challenge, i) => (
-                    <motion.button
-                      key={challenge.text}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                      onClick={() => toggleChallenge(challenge.text)}
-                      className={`p-3.5 rounded-xl border-2 transition-all duration-300 text-left ${
-                        challenges.includes(challenge.text)
-                          ? "border-primary/50 bg-primary/10 shadow-[0_0_10px_-5px_hsl(var(--primary)/0.3)]"
-                          : "border-border/50 hover:border-primary/30 hover:bg-secondary/30"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-lg">{challenge.emoji}</span>
-                        <span className="text-sm font-medium">{challenge.text}</span>
-                        {challenges.includes(challenge.text) && (
-                          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="ml-auto">
-                            <CheckCircle2 className="h-4 w-4 text-primary" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {challengeOptions.map((challenge, i) => {
+                    const selected = challenges.includes(challenge.text);
+                    return (
+                      <motion.button
+                        key={challenge.text}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: i * 0.05 }}
+                        onClick={() => toggleChallenge(challenge.text)}
+                        className={`p-4 rounded-xl border-2 transition-all duration-300 text-left flex items-center gap-3 ${
+                          selected
+                            ? "border-primary/40 bg-primary/5 shadow-[0_0_15px_-5px_hsl(var(--primary)/0.2)]"
+                            : "border-border/40 hover:border-primary/20 hover:bg-secondary/20"
+                        }`}
+                      >
+                        <span className="text-xl flex-shrink-0">{challenge.emoji}</span>
+                        <div className="flex-1 min-w-0">
+                          <span className="text-sm font-medium block">{challenge.text}</span>
+                          <span className="text-[10px] text-muted-foreground">{challenge.desc}</span>
+                        </div>
+                        {selected && (
+                          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
+                            <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0" />
                           </motion.div>
                         )}
-                      </div>
-                    </motion.button>
-                  ))}
+                      </motion.button>
+                    );
+                  })}
                 </div>
+                <p className="text-[10px] text-muted-foreground/60 text-center mt-4">
+                  Select any that apply — this helps your AI Chief personalize advice
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
 
           {/* Navigation */}
-          <div className="flex items-center justify-between mt-8 pt-6 border-t border-border/30">
+          <div className="flex items-center justify-between mt-8 pt-5 border-t border-border/20">
             <Button
               variant="ghost"
               onClick={handleBack}
               disabled={currentStep === 1}
-              className="gap-2 text-muted-foreground hover:text-foreground"
+              className="gap-2 text-muted-foreground hover:text-foreground disabled:opacity-30"
             >
               <ArrowLeft className="h-4 w-4" />
               Back
             </Button>
 
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground font-mono">{currentStep}/4</span>
+            <div className="flex items-center gap-1.5">
+              {steps.map((s) => (
+                <motion.div
+                  key={s.id}
+                  animate={{
+                    width: currentStep === s.id ? 20 : 6,
+                    backgroundColor: currentStep >= s.id ? "hsl(var(--primary))" : "hsl(var(--secondary))",
+                  }}
+                  transition={{ duration: 0.3 }}
+                  className="h-1.5 rounded-full"
+                />
+              ))}
             </div>
 
             {currentStep < 4 ? (
               <Button
                 onClick={handleNext}
                 disabled={!canProceed()}
-                className="gap-2 bg-primary hover:bg-primary/90 shadow-[0_0_15px_-5px_hsl(var(--primary)/0.4)] hover:shadow-[0_0_25px_-5px_hsl(var(--primary)/0.5)] transition-all duration-500"
+                className="gap-2 bg-primary hover:bg-primary/90 shadow-[0_0_15px_-5px_hsl(var(--primary)/0.4)] disabled:shadow-none transition-all duration-300"
               >
                 Continue
                 <ArrowRight className="h-4 w-4" />
@@ -405,15 +449,12 @@ export default function OnboardingPage() {
               <Button
                 onClick={handleComplete}
                 disabled={loading}
-                className="gap-2 bg-primary hover:bg-primary/90 shadow-[0_0_15px_-5px_hsl(var(--primary)/0.4)] hover:shadow-[0_0_25px_-5px_hsl(var(--primary)/0.5)] transition-all duration-500"
+                className="gap-2 bg-primary hover:bg-primary/90 shadow-[0_0_20px_-5px_hsl(var(--primary)/0.5)] hover:shadow-[0_0_30px_-5px_hsl(var(--primary)/0.6)] transition-all duration-500"
               >
                 {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <><Loader2 className="h-4 w-4 animate-spin" /> Setting up...</>
                 ) : (
-                  <>
-                    Launch ChiefAI
-                    <Sparkles className="h-4 w-4" />
-                  </>
+                  <><Sparkles className="h-4 w-4" /> Launch ChiefAI</>
                 )}
               </Button>
             )}
