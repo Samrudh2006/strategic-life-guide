@@ -82,8 +82,8 @@ const templates: Template[] = [
     goals: [
       { title: "Complete portfolio redesign", category: "career", description: "Showcase best work with modern design" },
       { title: "Grow audience to 10K", category: "career", description: "Build social media presence" },
-      { title: "Learn a new creative tool", category: "personal_growth", description: "Expand skillset" },
-      { title: "Launch a passion project", category: "personal_growth", description: "Create something meaningful" },
+      { title: "Learn a new creative tool", category: "learning", description: "Expand skillset" },
+      { title: "Launch a passion project", category: "life", description: "Create something meaningful" },
     ],
     habits: [
       { title: "Creative work (2 hours)", frequency: "daily", target_per_week: 6, color: "chief-rose" },
