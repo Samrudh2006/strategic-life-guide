@@ -85,14 +85,14 @@ Keep each bullet to 1 short sentence.`,
     setIsLoadingAdvice(false);
   };
 
+  const isLoading = tasksLoading || goalsLoading;
+
   // Auto-fetch briefing on first load
   useEffect(() => {
     if (!isLoading && !aiAdvice && incompleteTasks.length > 0) {
       fetchDailyAdvice();
     }
   }, [isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const isLoading = tasksLoading || goalsLoading;
 
   if (isLoading) {
     return (
