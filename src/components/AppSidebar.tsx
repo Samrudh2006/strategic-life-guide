@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   LayoutDashboard, Target, CalendarDays, Focus, BarChart3, Settings,
-  Brain, Sparkles, LogOut, FileText, Map, ChevronRight, Flame,
+  Brain, Sparkles, LogOut, FileText, Map, ChevronRight, Flame, Star,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
