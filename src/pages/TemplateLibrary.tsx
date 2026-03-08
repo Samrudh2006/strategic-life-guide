@@ -26,7 +26,7 @@ const templates: Template[] = [
       { title: "Scale revenue to $1M ARR", category: "career", description: "Focus on growth metrics and sales pipeline" },
       { title: "Build leadership team", category: "career", description: "Hire 3 key leadership positions" },
       { title: "Maintain work-life balance", category: "health", description: "Protect personal time despite company demands" },
-      { title: "Network with 50 industry leaders", category: "relationships", description: "Expand strategic connections" },
+      { title: "Network with 50 industry leaders", category: "life", description: "Expand strategic connections" },
     ],
     habits: [
       { title: "Morning strategy review", frequency: "daily", target_per_week: 5, color: "primary" },
