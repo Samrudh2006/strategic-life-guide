@@ -87,7 +87,7 @@ export default function OnboardingPage() {
       if (!user) throw new Error("Not authenticated");
       const { error: prefError } = await supabase.from("user_preferences").upsert({
         user_id: user.id, main_goals: selectedGoals, focus_hours: focusHours, peak_hours: peakHours, challenges,
-      });
+      }, { onConflict: "user_id" });
       if (prefError) throw prefError;
       const { error: profileError } = await supabase.from("profiles").upsert({
         id: user.id, display_name: user.user_metadata?.display_name || "User",
