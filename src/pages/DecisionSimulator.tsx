@@ -17,18 +17,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useChiefAI } from "@/hooks/useChiefAI";
 
 interface Option {
   id: string;
   text: string;
-}
-
-interface Analysis {
-  option: string;
-  pros: string[];
-  cons: string[];
-  impact: string;
-  recommendation: string;
 }
 
 export default function DecisionSimulator() {
@@ -37,9 +30,8 @@ export default function DecisionSimulator() {
     { id: "1", text: "" },
     { id: "2", text: "" },
   ]);
-  const [loading, setLoading] = useState(false);
-  const [analysis, setAnalysis] = useState<Analysis[] | null>(null);
-  const [aiRecommendation, setAiRecommendation] = useState<string | null>(null);
+  const { isLoading, analyzeDecision } = useChiefAI();
+  const [analysis, setAnalysis] = useState<any | null>(null);
 
   const addOption = () => {
     if (options.length < 4) {
@@ -57,7 +49,7 @@ export default function DecisionSimulator() {
     setOptions(options.map((o) => (o.id === id ? { ...o, text } : o)));
   };
 
-  const analyzeDecision = async () => {
+  const handleAnalyze = async () => {
     if (!question.trim()) {
       toast.error("Please enter your decision question");
       return;
@@ -69,36 +61,14 @@ export default function DecisionSimulator() {
       return;
     }
 
-    setLoading(true);
-    
-    // Simulate AI analysis (in production, this would call Lovable AI)
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    // Mock AI analysis based on options
-    const mockAnalysis: Analysis[] = validOptions.map((option, i) => ({
-      option: option.text,
-      pros: [
-        `Potential for growth in this direction`,
-        `Aligns with ${i === 0 ? "short-term" : "long-term"} goals`,
-        `Lower risk of ${i === 0 ? "stagnation" : "overwhelm"}`,
-      ],
-      cons: [
-        `May require ${i === 0 ? "more time" : "more resources"}`,
-        `Uncertain ${i === 0 ? "market conditions" : "skill requirements"}`,
-      ],
-      impact: i === 0 
-        ? "High short-term impact, moderate long-term growth"
-        : "Moderate short-term adjustment, high long-term potential",
-      recommendation: i === 0
-        ? "Consider if you need quick results"
-        : "Better for sustainable growth",
-    }));
-
-    setAnalysis(mockAnalysis);
-    setAiRecommendation(
-      `Based on your goals and the options provided, I recommend focusing on "${validOptions[0].text}" if you prioritize immediate results, or "${validOptions[1]?.text}" for long-term strategic positioning. Consider your current energy levels and available time when making this decision.`
+    const result = await analyzeDecision(
+      question,
+      validOptions.map((o) => o.text)
     );
-    setLoading(false);
+
+    if (result) {
+      setAnalysis(result);
+    }
   };
 
   const resetSimulator = () => {
@@ -108,7 +78,6 @@ export default function DecisionSimulator() {
       { id: "2", text: "" },
     ]);
     setAnalysis(null);
-    setAiRecommendation(null);
   };
 
   return (
@@ -185,14 +154,14 @@ export default function DecisionSimulator() {
 
           {/* Analyze Button */}
           <Button
-            onClick={analyzeDecision}
-            disabled={loading}
+            onClick={handleAnalyze}
+            disabled={isLoading}
             className="w-full bg-primary hover:bg-primary/90 gap-2"
           >
-            {loading ? (
+            {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Analyzing...
+                AI is thinking...
               </>
             ) : (
               <>
@@ -217,7 +186,7 @@ export default function DecisionSimulator() {
 
             {/* Analysis Cards */}
             <div className="grid md:grid-cols-2 gap-4">
-              {analysis.map((item, i) => (
+              {analysis.analysis?.map((item: any, i: number) => (
                 <motion.div
                   key={item.option}
                   initial={{ opacity: 0, y: 20 }}
@@ -241,7 +210,7 @@ export default function DecisionSimulator() {
                         <span className="text-xs font-medium text-primary">Pros</span>
                       </div>
                       <ul className="space-y-1">
-                        {item.pros.map((pro, j) => (
+                        {item.pros?.map((pro: string, j: number) => (
                           <li key={j} className="text-xs text-muted-foreground flex items-start gap-2">
                             <span className="text-primary mt-1">•</span>
                             {pro}
@@ -256,7 +225,7 @@ export default function DecisionSimulator() {
                         <span className="text-xs font-medium text-chief-amber">Cons</span>
                       </div>
                       <ul className="space-y-1">
-                        {item.cons.map((con, j) => (
+                        {item.cons?.map((con: string, j: number) => (
                           <li key={j} className="text-xs text-muted-foreground flex items-start gap-2">
                             <span className="text-chief-amber mt-1">•</span>
                             {con}
@@ -265,12 +234,17 @@ export default function DecisionSimulator() {
                       </ul>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-secondary/50">
-                      <div className="flex items-center gap-2 mb-1">
+                    <div className="p-3 rounded-lg bg-secondary/50 space-y-2">
+                      <div className="flex items-center gap-2">
                         <TrendingUp className="h-3 w-3 text-chief-purple" />
                         <span className="text-xs font-medium">Impact</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">{item.impact}</p>
+                      <p className="text-xs text-muted-foreground">
+                        <span className="font-medium">Short-term:</span> {item.shortTermImpact}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        <span className="font-medium">Long-term:</span> {item.longTermImpact}
+                      </p>
                     </div>
                   </div>
                 </motion.div>
@@ -289,8 +263,16 @@ export default function DecisionSimulator() {
                 <h3 className="font-semibold">AI Chief Recommendation</h3>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {aiRecommendation}
+                {analysis.recommendation}
               </p>
+              {analysis.keyConsideration && (
+                <div className="mt-3 p-3 rounded-lg bg-primary/5 border border-primary/10">
+                  <p className="text-xs text-muted-foreground">
+                    <span className="text-primary font-medium">Key consideration:</span>{" "}
+                    {analysis.keyConsideration}
+                  </p>
+                </div>
+              )}
             </motion.div>
 
             {/* Reset Button */}
