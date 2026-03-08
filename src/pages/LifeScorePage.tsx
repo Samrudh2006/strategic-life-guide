@@ -13,6 +13,7 @@ import { useHabits } from "@/hooks/useHabits";
 import { useFocusStats } from "@/hooks/useFocusSessions";
 import { useChiefAI } from "@/hooks/useChiefAI";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const DIMENSIONS = [
   { key: "health", label: "Health", icon: Heart, color: "hsl(var(--primary))", accent: "text-primary", bg: "bg-primary/10" },
@@ -54,16 +55,13 @@ function RadialChart({ scores, size = 280 }: { scores: Scores; size?: number }) 
 
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="mx-auto">
-      {/* Grid circles */}
       {levels.map((l) => (
         <circle key={l} cx={cx} cy={cy} r={(l / 100) * maxR} fill="none" stroke="hsl(var(--border))" strokeWidth="0.5" strokeDasharray="3 3" opacity={0.5} />
       ))}
-      {/* Axis lines */}
       {dims.map((_, i) => {
         const end = getPoint(i, 100);
         return <line key={i} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="hsl(var(--border))" strokeWidth="0.5" opacity={0.4} />;
       })}
-      {/* Filled polygon */}
       <motion.polygon
         points={polygon}
         fill="hsl(var(--primary) / 0.12)"
@@ -75,7 +73,6 @@ function RadialChart({ scores, size = 280 }: { scores: Scores; size?: number }) 
         transition={{ duration: 1, ease: "easeOut" }}
         style={{ transformOrigin: `${cx}px ${cy}px`, filter: "drop-shadow(0 0 12px hsl(var(--primary) / 0.3))" }}
       />
-      {/* Data points */}
       {dims.map((dim, i) => {
         const p = getPoint(i, scores[dim.key]);
         return (
@@ -89,7 +86,6 @@ function RadialChart({ scores, size = 280 }: { scores: Scores; size?: number }) 
           />
         );
       })}
-      {/* Labels */}
       {dims.map((dim, i) => {
         const labelR = maxR + 20;
         const angle = -Math.PI / 2 + i * angleStep;
@@ -106,6 +102,24 @@ function RadialChart({ scores, size = 280 }: { scores: Scores; size?: number }) 
   );
 }
 
+// Trend sparkline mini chart
+function TrendSparkline({ history, dimKey }: { history: Scores[]; dimKey: DimKey }) {
+  if (history.length < 2) return null;
+  const values = history.slice(-7).map(h => h[dimKey]);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const w = 60;
+  const h = 20;
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * w},${h - ((v - min) / range) * h}`).join(" ");
+
+  return (
+    <svg width={w} height={h} className="opacity-60">
+      <polyline points={points} fill="none" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function LifeScorePage() {
   const { user } = useAuth();
   const { data: goals } = useGoals();
@@ -115,24 +129,101 @@ export default function LifeScorePage() {
   const { getStrategicAdvice, isLoading: aiLoading } = useChiefAI();
 
   const [scores, setScores] = useState<Scores>({ health: 50, career: 50, relationships: 50, finance: 50, growth: 50 });
+  const [history, setHistory] = useState<Scores[]>([]);
   const [aiInsight, setAiInsight] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  // Load saved scores
+  // Load scores from DB
   useEffect(() => {
     if (!user) return;
-    const stored = localStorage.getItem(`life-score-${user.id}`);
-    if (stored) {
-      try { setScores(JSON.parse(stored)); } catch {}
-    }
-    setLoaded(true);
+    const load = async () => {
+      // Get today's score or latest
+      const today = new Date().toISOString().split("T")[0];
+      const { data: todayScore } = await supabase
+        .from("life_scores")
+        .select("health, career, relationships, finance, growth")
+        .eq("user_id", user.id)
+        .eq("recorded_at", today)
+        .single();
+
+      if (todayScore) {
+        setScores({
+          health: todayScore.health,
+          career: todayScore.career,
+          relationships: todayScore.relationships,
+          finance: todayScore.finance,
+          growth: todayScore.growth,
+        });
+      } else {
+        // Fall back to latest
+        const { data: latest } = await supabase
+          .from("life_scores")
+          .select("health, career, relationships, finance, growth")
+          .eq("user_id", user.id)
+          .order("recorded_at", { ascending: false })
+          .limit(1)
+          .single();
+        if (latest) {
+          setScores({
+            health: latest.health,
+            career: latest.career,
+            relationships: latest.relationships,
+            finance: latest.finance,
+            growth: latest.growth,
+          });
+        }
+      }
+
+      // Load history for trends
+      const { data: hist } = await supabase
+        .from("life_scores")
+        .select("health, career, relationships, finance, growth, recorded_at")
+        .eq("user_id", user.id)
+        .order("recorded_at", { ascending: true })
+        .limit(30);
+      if (hist) {
+        setHistory(hist.map(h => ({
+          health: h.health,
+          career: h.career,
+          relationships: h.relationships,
+          finance: h.finance,
+          growth: h.growth,
+        })));
+      }
+
+      setLoaded(true);
+    };
+    load();
   }, [user]);
 
-  // Auto-save scores
+  // Save scores
+  const saveScores = async () => {
+    if (!user) return;
+    setSaving(true);
+    const today = new Date().toISOString().split("T")[0];
+    const { error } = await supabase
+      .from("life_scores")
+      .upsert({
+        user_id: user.id,
+        recorded_at: today,
+        ...scores,
+      }, { onConflict: "user_id,recorded_at" });
+
+    if (error) {
+      toast.error("Failed to save scores");
+    } else {
+      toast.success("Life Score saved!");
+    }
+    setSaving(false);
+  };
+
+  // Auto-save after score changes (debounced)
   useEffect(() => {
-    if (!user || !loaded) return;
-    localStorage.setItem(`life-score-${user.id}`, JSON.stringify(scores));
-  }, [scores, user, loaded]);
+    if (!loaded || !user) return;
+    const timer = setTimeout(saveScores, 2000);
+    return () => clearTimeout(timer);
+  }, [scores, loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const overallScore = Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 5);
 
@@ -152,11 +243,11 @@ export default function LifeScorePage() {
   };
 
   const getTrend = (key: DimKey) => {
-    // Simple heuristic based on related goals/tasks
-    const relatedGoals = goals?.filter(g => g.category?.toLowerCase().includes(key)) || [];
-    const avgProgress = relatedGoals.length ? relatedGoals.reduce((a, g) => a + (g.progress || 0), 0) / relatedGoals.length : 0;
-    if (avgProgress > 50) return "up";
-    if (avgProgress < 30 && relatedGoals.length > 0) return "down";
+    if (history.length < 2) return "stable";
+    const recent = history[history.length - 1][key];
+    const prev = history[history.length - 2][key];
+    if (recent > prev + 5) return "up";
+    if (recent < prev - 5) return "down";
     return "stable";
   };
 
@@ -165,9 +256,13 @@ export default function LifeScorePage() {
     const scoreStr = DIMENSIONS.map(d => `${d.label}: ${scores[d.key]}/100`).join(", ");
     const completedTasks = tasks?.filter(t => t.status === "completed").length || 0;
     const habitCount = habits?.length || 0;
+    const trendStr = history.length >= 2
+      ? `Trend: ${DIMENSIONS.map(d => `${d.label} ${getTrend(d.key)}`).join(", ")}`
+      : "";
     await getStrategicAdvice(
       `My Life Score breakdown: ${scoreStr}. Overall: ${overallScore}/100.
 Stats: ${completedTasks} tasks completed, ${habitCount} habits tracked, ${totalHours}h focused.
+${trendStr}
 As my AI Chief of Staff, give me exactly 3 strategic recommendations to improve my lowest scoring areas. Keep each to 1 sentence. Be specific and actionable.`,
       (chunk) => setAiInsight((prev) => prev + chunk)
     );
@@ -187,7 +282,7 @@ As my AI Chief of Staff, give me exactly 3 strategic recommendations to improve 
           </div>
           <div>
             <h1 className="text-2xl font-bold font-display text-foreground">Life Score™</h1>
-            <p className="text-xs text-muted-foreground mt-0.5">Rate each dimension to see your holistic life score</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Rate each dimension • Auto-saves daily • Track trends over time</p>
           </div>
         </div>
       </motion.div>
@@ -208,9 +303,11 @@ As my AI Chief of Staff, give me exactly 3 strategic recommendations to improve 
               <span className="text-lg text-muted-foreground">/100</span>
             </motion.div>
             <p className={`text-sm font-medium mt-1 ${getScoreColor(overallScore)}`}>{getScoreLabel(overallScore)}</p>
+            {history.length > 0 && (
+              <p className="text-[10px] text-muted-foreground mt-1">{history.length} day{history.length !== 1 ? "s" : ""} tracked</p>
+            )}
           </div>
           <RadialChart scores={scores} />
-          {/* Legend */}
           <div className="flex flex-wrap justify-center gap-3 mt-4">
             {DIMENSIONS.map(d => (
               <div key={d.key} className="flex items-center gap-1.5">
@@ -241,11 +338,12 @@ As my AI Chief of Staff, give me exactly 3 strategic recommendations to improve 
                     </div>
                     <div>
                       <span className="text-sm font-semibold font-display text-foreground">{dim.label}</span>
-                      <div className="flex items-center gap-1 mt-0.5">
+                      <div className="flex items-center gap-1.5 mt-0.5">
                         {trend === "up" && <ChevronUp className="h-3 w-3 text-primary" />}
                         {trend === "down" && <ChevronDown className="h-3 w-3 text-chief-rose" />}
                         {trend === "stable" && <Minus className="h-3 w-3 text-muted-foreground" />}
                         <span className="text-[10px] text-muted-foreground capitalize">{trend}</span>
+                        <TrendSparkline history={history} dimKey={dim.key} />
                       </div>
                     </div>
                   </div>
