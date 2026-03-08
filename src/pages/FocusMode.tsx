@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { Play, Pause, RotateCcw, Brain, Volume2, CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Play, Pause, RotateCcw, Brain, Volume2, CheckCircle2, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTasks } from "@/hooks/useTasks";
 import { useCreateFocusSession } from "@/hooks/useFocusSessions";
+import { useChiefAI } from "@/hooks/useChiefAI";
 import { toast } from "sonner";
 
-const focusTips = [
+const staticTips = [
   "Remove phone distractions. Place it in another room.",
   "Use the Pomodoro technique: 25 min work, 5 min break.",
   "Close unnecessary browser tabs before starting.",
@@ -24,10 +25,14 @@ export default function FocusMode() {
   const [tipIndex, setTipIndex] = useState(0);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [sessionStartTime, setSessionStartTime] = useState<Date | null>(null);
+  const [aiCoachTip, setAiCoachTip] = useState("");
+  const [isLoadingTip, setIsLoadingTip] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const aiCoachRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const { data: tasks } = useTasks();
   const createFocusSession = useCreateFocusSession();
+  const { getStrategicAdvice } = useChiefAI();
 
   const incompleteTasks = tasks?.filter((t) => t.status !== "completed") || [];
   const selectedTask = tasks?.find((t) => t.id === selectedTaskId);
@@ -56,23 +61,49 @@ export default function FocusMode() {
     };
   }, [isRunning]);
 
+  // Cycle static tips
   useEffect(() => {
     const tipTimer = setInterval(() => {
-      setTipIndex((prev) => (prev + 1) % focusTips.length);
+      setTipIndex((prev) => (prev + 1) % staticTips.length);
     }, 8000);
     return () => clearInterval(tipTimer);
   }, []);
 
-  const handleStart = () => {
-    if (!isRunning) {
-      setSessionStartTime(new Date());
+  // AI Coach: fetch personalized tip every 10 min during focus
+  useEffect(() => {
+    if (isRunning && selectedTask) {
+      // Fetch immediately on start
+      fetchAiCoachTip();
+      aiCoachRef.current = setInterval(fetchAiCoachTip, 10 * 60 * 1000);
+    } else {
+      if (aiCoachRef.current) clearInterval(aiCoachRef.current);
     }
+    return () => {
+      if (aiCoachRef.current) clearInterval(aiCoachRef.current);
+    };
+  }, [isRunning, selectedTask?.id]);
+
+  const fetchAiCoachTip = async () => {
+    if (isLoadingTip) return;
+    setIsLoadingTip(true);
+    setAiCoachTip("");
+    const taskName = selectedTask?.title || "current task";
+    const elapsed = sessionStartTime
+      ? Math.round((Date.now() - sessionStartTime.getTime()) / 60000)
+      : 0;
+    await getStrategicAdvice(
+      `I'm in a deep focus session working on "${taskName}". I've been focused for ${elapsed} minutes. Give me ONE very short motivational or strategic focus tip (1 sentence max). Be a supportive coach.`,
+      (chunk) => setAiCoachTip((prev) => prev + chunk)
+    );
+    setIsLoadingTip(false);
+  };
+
+  const handleStart = () => {
+    if (!isRunning) setSessionStartTime(new Date());
     setIsRunning(true);
   };
 
-  const handlePause = () => {
-    setIsRunning(false);
-  };
+  const handlePause = () => setIsRunning(false);
 
   const handleSessionComplete = () => {
     if (sessionStartTime) {
@@ -86,16 +117,16 @@ export default function FocusMode() {
       }
     }
     setSessionStartTime(null);
+    setAiCoachTip("");
   };
 
   const reset = () => {
-    if (isRunning && sessionStartTime) {
-      handleSessionComplete();
-    }
+    if (isRunning && sessionStartTime) handleSessionComplete();
     setIsRunning(false);
     setMinutes(45);
     setSeconds(0);
     setSessionStartTime(null);
+    setAiCoachTip("");
   };
 
   const totalSeconds = minutes * 60 + seconds;
@@ -116,12 +147,7 @@ export default function FocusMode() {
           {selectedTask ? (
             <div className="flex items-center justify-center gap-2">
               <h1 className="text-xl lg:text-2xl font-bold text-foreground">{selectedTask.title}</h1>
-              <button
-                onClick={() => setSelectedTaskId(null)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                ×
-              </button>
+              <button onClick={() => setSelectedTaskId(null)} className="text-muted-foreground hover:text-foreground">×</button>
             </div>
           ) : (
             <div className="space-y-2">
@@ -147,25 +173,11 @@ export default function FocusMode() {
         {/* Timer Circle */}
         <div className="relative mx-auto w-64 h-64">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 260 260">
+            <circle cx="130" cy="130" r="120" fill="none" stroke="hsl(var(--secondary))" strokeWidth="4" />
             <circle
-              cx="130"
-              cy="130"
-              r="120"
-              fill="none"
-              stroke="hsl(var(--secondary))"
-              strokeWidth="4"
-            />
-            <circle
-              cx="130"
-              cy="130"
-              r="120"
-              fill="none"
-              stroke="hsl(var(--primary))"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={circumference * (1 - progress)}
-              className="transition-all duration-1000"
+              cx="130" cy="130" r="120" fill="none" stroke="hsl(var(--primary))" strokeWidth="4"
+              strokeLinecap="round" strokeDasharray={circumference}
+              strokeDashoffset={circumference * (1 - progress)} className="transition-all duration-1000"
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -180,12 +192,7 @@ export default function FocusMode() {
 
         {/* Controls */}
         <div className="flex items-center justify-center gap-3">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={reset}
-            className="h-12 w-12 rounded-full border-border/50"
-          >
+          <Button variant="outline" size="icon" onClick={reset} className="h-12 w-12 rounded-full border-border/50">
             <RotateCcw className="h-4 w-4" />
           </Button>
           <Button
@@ -195,41 +202,54 @@ export default function FocusMode() {
           >
             {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
           </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-12 w-12 rounded-full border-border/50"
-          >
+          <Button variant="outline" size="icon" className="h-12 w-12 rounded-full border-border/50">
             <Volume2 className="h-4 w-4" />
           </Button>
         </div>
 
         {/* Session Indicator */}
         {sessionStartTime && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex items-center justify-center gap-2 text-xs text-primary"
-          >
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center justify-center gap-2 text-xs text-primary">
             <CheckCircle2 className="h-3 w-3" />
             Session in progress — will be saved when completed
           </motion.div>
         )}
 
-        {/* AI Tip */}
-        <motion.div
-          key={tipIndex}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          className="glass-card rounded-xl p-4 mx-auto"
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <Brain className="h-3.5 w-3.5 text-primary" />
-            <span className="text-[10px] text-primary font-medium uppercase tracking-wider">AI Focus Tip</span>
-          </div>
-          <p className="text-sm text-muted-foreground">{focusTips[tipIndex]}</p>
-        </motion.div>
+        {/* AI Coach Tip (personalized, shown during focus) */}
+        <AnimatePresence mode="wait">
+          {aiCoachTip && isRunning ? (
+            <motion.div
+              key="ai-coach"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="glass-card rounded-xl p-4 mx-auto glow-border"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Sparkles className="h-3.5 w-3.5 text-chief-amber" />
+                <span className="text-[10px] text-chief-amber font-medium uppercase tracking-wider">AI Coach</span>
+              </div>
+              <p className="text-sm text-foreground">{aiCoachTip}</p>
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`tip-${tipIndex}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="glass-card rounded-xl p-4 mx-auto"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Brain className="h-3.5 w-3.5 text-primary" />
+                <span className="text-[10px] text-primary font-medium uppercase tracking-wider">
+                  {isLoadingTip ? "AI Coach thinking..." : "Focus Tip"}
+                </span>
+                {isLoadingTip && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
+              </div>
+              <p className="text-sm text-muted-foreground">{staticTips[tipIndex]}</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.div>
     </div>
   );
