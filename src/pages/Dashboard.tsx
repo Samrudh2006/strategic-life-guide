@@ -65,16 +65,32 @@ export default function Dashboard() {
     setAiAdvice("");
     const taskTitles = incompleteTasks.map((t) => t.title).join(", ") || "no tasks";
     const goalTitles = goals?.map((g) => g.title).join(", ") || "no goals";
+    const hour = new Date().getHours();
+    const timeContext = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
     await getStrategicAdvice(
-      `Give me a brief daily strategic briefing. It's ${getGreeting().toLowerCase()}.
-My tasks today: ${taskTitles}
+      `Give me a brief daily strategic briefing as my AI Chief of Staff. It's ${timeContext}.
+My pending tasks: ${taskTitles}
 My goals: ${goalTitles}
 Goal progress: ${avgGoalProgress}%
-Give me 2-3 short, actionable insights. Keep it very concise - max 3-4 sentences total.`,
+Focus hours logged: ${totalHours}h total, ${avgHoursPerDay}h/day avg
+Tasks completed: ${completedTasks.length} of ${tasks?.length || 0}
+
+Give me exactly 3 bullet points:
+1. 🎯 Top priority to focus on right now
+2. ⚡ Strategic insight based on my data
+3. 💡 One actionable tip for today
+Keep each bullet to 1 short sentence.`,
       (chunk) => setAiAdvice((prev) => prev + chunk)
     );
     setIsLoadingAdvice(false);
   };
+
+  // Auto-fetch briefing on first load
+  useEffect(() => {
+    if (!isLoading && !aiAdvice && incompleteTasks.length > 0) {
+      fetchDailyAdvice();
+    }
+  }, [isLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isLoading = tasksLoading || goalsLoading;
 
