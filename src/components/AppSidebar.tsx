@@ -25,6 +25,7 @@ const navItems = [
   { title: "Weekly Report", url: "/app/report", icon: FileText },
   { title: "Habits", url: "/app/habits", icon: Flame },
   { title: "Life Score™", url: "/app/life-score", icon: Star },
+  { title: "Voice Notes", url: "/app/voice-notes", icon: Mic },
   { title: "Life Map", url: "/app/life-map", icon: Map },
   { title: "Settings", url: "/app/settings", icon: Settings },
 ];
