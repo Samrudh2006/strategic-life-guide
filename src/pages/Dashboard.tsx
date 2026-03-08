@@ -157,6 +157,9 @@ Keep each bullet to 1 short sentence.`,
         ))}
       </div>
 
+      {/* Smart Notifications */}
+      <SmartNotificationBanner />
+
       {/* Streak Alerts + Notification Prompt */}
       {(() => {
         const streaks = habits?.map(h => ({
