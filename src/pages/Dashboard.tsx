@@ -155,8 +155,57 @@ Keep each bullet to 1 short sentence.`,
         ))}
       </div>
 
+      {/* Streak Alerts + Notification Prompt */}
+      {(() => {
+        const streaks = habits?.map(h => ({
+          title: h.title,
+          streak: completions ? (() => {
+            const dates = completions.filter(c => c.habit_id === h.id).map(c => c.completed_date).sort().reverse();
+            let count = 0;
+            const today = new Date();
+            for (let i = 0; i < dates.length; i++) {
+              const d = new Date(dates[i]);
+              const expected = new Date(today);
+              expected.setDate(expected.getDate() - i);
+              if (d.toDateString() === expected.toDateString()) count++;
+              else break;
+            }
+            return count;
+          })() : 0,
+          color: h.color || "primary",
+        })).filter(s => s.streak > 0) || [];
+
+        const hasActiveStreaks = streaks.length > 0;
+        const showNotifPrompt = !notifAsked && "Notification" in window && Notification.permission === "default";
+
+        if (!hasActiveStreaks && !showNotifPrompt) return null;
+
+        return (
+          <div className="flex flex-wrap gap-3">
+            {streaks.map((s, i) => (
+              <motion.div key={s.title} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 + i * 0.05 }}
+                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-chief-amber/5 border border-chief-amber/15">
+                <Flame className="h-3.5 w-3.5 text-chief-amber" />
+                <span className="text-xs font-medium text-foreground">{s.title}</span>
+                <span className="text-xs font-bold text-chief-amber">{s.streak} day streak 🔥</span>
+              </motion.div>
+            ))}
+            {showNotifPrompt && (
+              <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }}
+                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-chief-blue/5 border border-chief-blue/15">
+                <Bell className="h-3.5 w-3.5 text-chief-blue" />
+                <span className="text-xs text-muted-foreground">Get deadline reminders</span>
+                <Button size="sm" variant="ghost" className="h-6 text-[10px] text-chief-blue hover:bg-chief-blue/10 px-2"
+                  onClick={async () => { await requestPermission(); setNotifAsked(true); }}>
+                  Enable
+                </Button>
+              </motion.div>
+            )}
+          </div>
+        );
+      })()}
+
       <div className="grid lg:grid-cols-3 gap-4">
-        {/* Today's Focus */}
         <motion.div
           custom={4}
           variants={fadeUp}
