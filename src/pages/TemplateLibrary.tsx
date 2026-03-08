@@ -44,7 +44,7 @@ const templates: Template[] = [
     goals: [
       { title: "Master a new framework", category: "career", description: "Deep dive into a trending technology" },
       { title: "Ship 2 side projects", category: "career", description: "Build and launch personal projects" },
-      { title: "Contribute to open source", category: "personal_growth", description: "Make meaningful OSS contributions" },
+      { title: "Contribute to open source", category: "learning", description: "Make meaningful OSS contributions" },
       { title: "Improve system design skills", category: "career", description: "Study distributed systems" },
     ],
     habits: [
