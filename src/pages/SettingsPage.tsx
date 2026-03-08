@@ -124,6 +124,39 @@ export default function SettingsPage() {
         </div>
       </motion.div>
 
+      {/* Appearance */}
+      <motion.div custom={0.5} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="h-10 w-10 rounded-xl bg-chief-cyan/10 flex items-center justify-center border border-chief-cyan/15">
+            <Palette className="h-5 w-5 text-chief-cyan" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold font-display text-foreground">Appearance</h2>
+            <p className="text-xs text-muted-foreground">Customize your visual experience</p>
+          </div>
+        </div>
+        <div className="flex gap-3">
+          {[
+            { value: "dark", label: "Dark", icon: Moon },
+            { value: "light", label: "Light", icon: Sun },
+            { value: "system", label: "System", icon: Monitor },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => setTheme(opt.value)}
+              className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl text-sm font-medium transition-all duration-300 ${
+                theme === opt.value
+                  ? "bg-primary/10 text-primary border border-primary/20 shadow-[0_0_10px_-5px_hsl(var(--primary)/0.3)]"
+                  : "bg-secondary/30 text-muted-foreground hover:bg-secondary/50 border border-transparent"
+              }`}
+            >
+              <opt.icon className="h-5 w-5" />
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </motion.div>
+
       {/* AI Settings */}
       <motion.div custom={1} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-6">
         <div className="flex items-center gap-3 mb-6">
