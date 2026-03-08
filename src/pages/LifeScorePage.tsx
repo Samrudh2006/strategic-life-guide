@@ -110,7 +110,7 @@ export default function LifeScorePage() {
   const { user } = useAuth();
   const { data: goals } = useGoals();
   const { data: tasks } = useTasks();
-  const { habits, completions } = useHabits();
+  const { data: habits } = useHabits();
   const { totalHours } = useFocusStats();
   const { getStrategicAdvice, isLoading: aiLoading } = useChiefAI();
 
