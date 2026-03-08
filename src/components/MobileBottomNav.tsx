@@ -1,18 +1,26 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Target, CalendarDays, BarChart3, Flame } from "lucide-react";
+import { LayoutDashboard, Target, CalendarDays, BarChart3, Flame, Focus, Star } from "lucide-react";
 import { motion } from "framer-motion";
 
 const navItems = [
   { label: "Home", path: "/app", icon: LayoutDashboard },
   { label: "Goals", path: "/app/goals", icon: Target },
-  { label: "Planner", path: "/app/planner", icon: CalendarDays },
+  { label: "Focus", path: "/app/focus", icon: Focus },
   { label: "Habits", path: "/app/habits", icon: Flame },
-  { label: "Analytics", path: "/app/analytics", icon: BarChart3 },
+  { label: "Score", path: "/app/life-score", icon: Star },
 ];
 
 export default function MobileBottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
+
+  const handleNav = (path: string) => {
+    // Haptic feedback on supported devices
+    if ("vibrate" in navigator) {
+      navigator.vibrate(10);
+    }
+    navigate(path);
+  };
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-border/30 bg-background/90 backdrop-blur-2xl safe-area-bottom">
@@ -22,8 +30,8 @@ export default function MobileBottomNav() {
           return (
             <button
               key={item.path}
-              onClick={() => navigate(item.path)}
-              className="relative flex flex-col items-center justify-center gap-0.5 flex-1 py-2 transition-colors"
+              onClick={() => handleNav(item.path)}
+              className="relative flex flex-col items-center justify-center gap-0.5 flex-1 py-2 transition-colors active:scale-95"
             >
               {isActive && (
                 <motion.div
@@ -33,8 +41,8 @@ export default function MobileBottomNav() {
                 />
               )}
               <item.icon
-                className={`h-5 w-5 transition-colors ${
-                  isActive ? "text-primary" : "text-muted-foreground"
+                className={`h-5 w-5 transition-all duration-200 ${
+                  isActive ? "text-primary scale-110" : "text-muted-foreground"
                 }`}
               />
               <span
