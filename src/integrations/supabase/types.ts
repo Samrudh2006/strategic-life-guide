@@ -269,6 +269,45 @@ export type Database = {
         }
         Relationships: []
       }
+      life_scores: {
+        Row: {
+          career: number
+          created_at: string
+          finance: number
+          growth: number
+          health: number
+          id: string
+          overall: number | null
+          recorded_at: string
+          relationships: number
+          user_id: string
+        }
+        Insert: {
+          career?: number
+          created_at?: string
+          finance?: number
+          growth?: number
+          health?: number
+          id?: string
+          overall?: number | null
+          recorded_at?: string
+          relationships?: number
+          user_id: string
+        }
+        Update: {
+          career?: number
+          created_at?: string
+          finance?: number
+          growth?: number
+          health?: number
+          id?: string
+          overall?: number | null
+          recorded_at?: string
+          relationships?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
