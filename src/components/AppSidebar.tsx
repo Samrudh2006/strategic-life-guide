@@ -24,12 +24,13 @@ import {
 } from "@/components/ui/sidebar";
 
 const navItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Goals", url: "/goals", icon: Target },
-  { title: "Daily Planner", url: "/planner", icon: CalendarDays },
-  { title: "Focus Mode", url: "/focus", icon: Focus },
-  { title: "Analytics", url: "/analytics", icon: BarChart3 },
-  { title: "Settings", url: "/settings", icon: Settings },
+  { title: "Dashboard", url: "/app", icon: LayoutDashboard },
+  { title: "Goals", url: "/app/goals", icon: Target },
+  { title: "Daily Planner", url: "/app/planner", icon: CalendarDays },
+  { title: "Focus Mode", url: "/app/focus", icon: Focus },
+  { title: "Decisions", url: "/app/decisions", icon: Brain },
+  { title: "Analytics", url: "/app/analytics", icon: BarChart3 },
+  { title: "Settings", url: "/app/settings", icon: Settings },
 ];
 
 export function AppSidebar() {
