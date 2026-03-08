@@ -19,6 +19,7 @@ const fadeUp = {
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [focusHours, setFocusHours] = useState(4);
