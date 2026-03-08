@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Map, Target, Star, ChevronRight, Loader2, Sparkles, Brain } from "lucide-react";
+import { Map, Target, Star, ChevronRight, Loader2, Sparkles, Brain, Trophy, Zap } from "lucide-react";
 import { useGoals } from "@/hooks/useGoals";
 import { useTasks } from "@/hooks/useTasks";
 import { useFocusSessions } from "@/hooks/useFocusSessions";
@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { useChiefAI } from "@/hooks/useChiefAI";
 
 const levelConfig = [
-  { name: "Beginner", min: 0, max: 20, color: "text-muted-foreground", bg: "bg-secondary/50", ring: "border-secondary" },
-  { name: "Novice", min: 21, max: 40, color: "text-chief-blue", bg: "bg-chief-blue/10", ring: "border-chief-blue/30" },
-  { name: "Intermediate", min: 41, max: 60, color: "text-chief-amber", bg: "bg-chief-amber/10", ring: "border-chief-amber/30" },
-  { name: "Advanced", min: 61, max: 80, color: "text-chief-purple", bg: "bg-chief-purple/10", ring: "border-chief-purple/30" },
-  { name: "Expert", min: 81, max: 100, color: "text-primary", bg: "bg-primary/10", ring: "border-primary/30" },
+  { name: "Beginner", min: 0, max: 20, color: "text-muted-foreground", bg: "bg-secondary/50", ring: "border-secondary", glow: "" },
+  { name: "Novice", min: 21, max: 40, color: "text-chief-blue", bg: "bg-chief-blue/10", ring: "border-chief-blue/30", glow: "shadow-[0_0_10px_-5px_hsl(var(--chief-blue)/0.2)]" },
+  { name: "Intermediate", min: 41, max: 60, color: "text-chief-amber", bg: "bg-chief-amber/10", ring: "border-chief-amber/30", glow: "shadow-[0_0_10px_-5px_hsl(var(--chief-amber)/0.2)]" },
+  { name: "Advanced", min: 61, max: 80, color: "text-chief-purple", bg: "bg-chief-purple/10", ring: "border-chief-purple/30", glow: "shadow-[0_0_10px_-5px_hsl(var(--chief-purple)/0.2)]" },
+  { name: "Expert", min: 81, max: 100, color: "text-primary", bg: "bg-primary/10", ring: "border-primary/30", glow: "shadow-[0_0_15px_-5px_hsl(var(--primary)/0.3)]" },
 ];
 
 function getLevel(progress: number) {
@@ -24,10 +24,10 @@ function getLevelIndex(progress: number) {
 }
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 20 },
   visible: (i: number) => ({
     opacity: 1, y: 0,
-    transition: { delay: i * 0.08, duration: 0.4 },
+    transition: { delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
   }),
 };
 
@@ -43,7 +43,6 @@ export default function LifeProgressMap() {
     const completedTasks = relatedTasks.filter((t) => t.status === "completed");
     const focusMinutes = sessions?.filter((s) => relatedTasks.some((t) => t.id === s.task_id))
       .reduce((a, s) => a + s.duration_minutes, 0) || 0;
-
     return {
       ...goal,
       level: getLevel(goal.progress || 0),
@@ -79,55 +78,67 @@ export default function LifeProgressMap() {
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h1 className="text-2xl font-bold text-foreground">Life Progress Map</h1>
+        <h1 className="text-2xl font-bold font-display text-foreground">Life Progress Map</h1>
         <p className="text-sm text-muted-foreground mt-1">Visual roadmap of your skill and goal progression.</p>
       </motion.div>
 
-      {/* Overall Level */}
-      <motion.div custom={0} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-6 glow-border">
-        <div className="flex items-center justify-between">
+      {/* Overall Level Hero */}
+      <motion.div custom={0} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-7 glow-border relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full blur-[80px] pointer-events-none" />
+        <div className="flex items-center justify-between relative z-10">
           <div>
-            <p className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Overall Level</p>
-            <h2 className={`text-3xl font-bold ${overallLevel.color}`}>{overallLevel.name}</h2>
-            <p className="text-sm text-muted-foreground mt-1">{overallProgress}% life progress across {goals?.length || 0} goals</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-[0.2em] mb-2">Overall Level</p>
+            <h2 className={`text-4xl font-bold font-display ${overallLevel.color}`}>{overallLevel.name}</h2>
+            <p className="text-sm text-muted-foreground mt-2">{overallProgress}% life progress across {goals?.length || 0} goals</p>
           </div>
-          <div className="relative h-20 w-20">
-            <svg viewBox="0 0 88 88" className="-rotate-90 w-full h-full">
-              <circle cx="44" cy="44" r="36" fill="none" stroke="hsl(var(--secondary))" strokeWidth="6" />
+          <div className="relative h-24 w-24">
+            <svg viewBox="0 0 100 100" className="-rotate-90 w-full h-full">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--secondary))" strokeWidth="6" />
               <motion.circle
-                cx="44" cy="44" r="36" fill="none" stroke="hsl(var(--primary))" strokeWidth="6"
+                cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--primary))" strokeWidth="6"
                 strokeLinecap="round"
-                strokeDasharray={2 * Math.PI * 36}
-                initial={{ strokeDashoffset: 2 * Math.PI * 36 }}
-                animate={{ strokeDashoffset: 2 * Math.PI * 36 * (1 - overallProgress / 100) }}
+                strokeDasharray={2 * Math.PI * 42}
+                initial={{ strokeDashoffset: 2 * Math.PI * 42 }}
+                animate={{ strokeDashoffset: 2 * Math.PI * 42 * (1 - overallProgress / 100) }}
                 transition={{ duration: 1.5, ease: "easeOut" }}
+                style={{ filter: "drop-shadow(0 0 8px hsl(var(--primary) / 0.3))" }}
               />
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
-              <Star className={`h-6 w-6 ${overallLevel.color}`} />
+              <Trophy className={`h-7 w-7 ${overallLevel.color}`} />
             </div>
           </div>
         </div>
 
-        {/* Level Progress Bar */}
-        <div className="mt-6">
-          <div className="flex justify-between mb-2">
+        {/* Level Progress Steps */}
+        <div className="mt-8 relative z-10">
+          <div className="flex justify-between mb-3">
             {levelConfig.map((l, i) => (
-              <div key={l.name} className="flex flex-col items-center">
-                <div className={`h-3 w-3 rounded-full border-2 ${
-                  getLevelIndex(overallProgress) >= i ? "bg-primary border-primary" : `border-secondary bg-transparent`
+              <motion.div
+                key={l.name}
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.3 + i * 0.1 }}
+                className="flex flex-col items-center"
+              >
+                <div className={`h-4 w-4 rounded-full border-2 transition-all duration-500 ${
+                  getLevelIndex(overallProgress) >= i
+                    ? "bg-primary border-primary shadow-[0_0_8px_-2px_hsl(var(--primary)/0.4)]"
+                    : "border-secondary bg-transparent"
                 }`} />
-                <span className={`text-[9px] mt-1 ${getLevelIndex(overallProgress) >= i ? "text-foreground" : "text-muted-foreground"}`}>
+                <span className={`text-[9px] mt-1.5 font-medium ${
+                  getLevelIndex(overallProgress) >= i ? "text-foreground" : "text-muted-foreground/50"
+                }`}>
                   {l.name}
                 </span>
-              </div>
+              </motion.div>
             ))}
           </div>
-          <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+          <div className="h-2 bg-secondary rounded-full overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${overallProgress}%` }}
-              transition={{ duration: 1.2, ease: "easeOut" }}
+              transition={{ duration: 1.5, ease: "easeOut" }}
               className="h-full rounded-full"
               style={{ background: "var(--gradient-primary)" }}
             />
@@ -138,10 +149,10 @@ export default function LifeProgressMap() {
       {/* Goal Roadmaps */}
       <div className="space-y-3">
         {goalStats.length === 0 ? (
-          <div className="glass-card rounded-xl p-8 text-center">
-            <Map className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+          <motion.div custom={1} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-10 text-center">
+            <Map className="h-10 w-10 text-muted-foreground mx-auto mb-4" />
             <p className="text-sm text-muted-foreground">Add goals to see your Life Progress Map.</p>
-          </div>
+          </motion.div>
         ) : (
           goalStats.map((goal, i) => (
             <motion.div
@@ -150,16 +161,16 @@ export default function LifeProgressMap() {
               variants={fadeUp}
               initial="hidden"
               animate="visible"
-              className={`glass-card rounded-xl p-5 border-l-2 ${goal.level.ring}`}
+              className={`glass-card rounded-xl p-5 border-l-3 ${goal.level.ring} ${goal.level.glow} hover:border-l-primary/40 transition-all duration-500 group`}
             >
               <div className="flex items-start gap-4">
-                <div className={`h-10 w-10 rounded-lg ${goal.level.bg} flex items-center justify-center flex-shrink-0`}>
+                <div className={`h-11 w-11 rounded-xl ${goal.level.bg} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>
                   <Target className={`h-5 w-5 ${goal.level.color}`} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-sm font-semibold text-foreground">{goal.title}</h3>
-                    <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full ${goal.level.bg} ${goal.level.color} font-medium`}>
+                    <h3 className="text-sm font-semibold font-display text-foreground">{goal.title}</h3>
+                    <span className={`text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full ${goal.level.bg} ${goal.level.color} font-medium`}>
                       {goal.level.name}
                     </span>
                   </div>
@@ -168,23 +179,30 @@ export default function LifeProgressMap() {
                   <div className="flex items-center gap-1 my-3">
                     {levelConfig.map((l, li) => (
                       <div key={l.name} className="flex items-center">
-                        <div className={`h-2 w-2 rounded-full ${goal.levelIndex >= li ? "bg-primary" : "bg-secondary"}`} />
+                        <motion.div
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ delay: 0.3 + li * 0.06 }}
+                          className={`h-2.5 w-2.5 rounded-full transition-all ${
+                            goal.levelIndex >= li ? "bg-primary shadow-[0_0_5px_hsl(var(--primary)/0.3)]" : "bg-secondary"
+                          }`}
+                        />
                         {li < levelConfig.length - 1 && (
-                          <div className={`h-0.5 w-6 ${goal.levelIndex > li ? "bg-primary" : "bg-secondary"}`} />
+                          <div className={`h-0.5 w-7 ${goal.levelIndex > li ? "bg-primary" : "bg-secondary"}`} />
                         )}
                       </div>
                     ))}
-                    <span className="text-xs text-muted-foreground ml-2">{goal.progress}%</span>
+                    <span className="text-xs text-muted-foreground ml-2 font-mono">{goal.progress}%</span>
                   </div>
 
-                  {/* Stats row */}
+                  {/* Stats */}
                   <div className="flex gap-4 text-[11px] text-muted-foreground">
-                    <span>{goal.completedTasksCount}/{goal.relatedTasksCount} tasks</span>
+                    <span className="flex items-center gap-1"><Zap className="h-3 w-3" />{goal.completedTasksCount}/{goal.relatedTasksCount} tasks</span>
                     <span>{goal.focusHours}h focused</span>
                     <span className="capitalize">{goal.category}</span>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-3" />
+                <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-3 group-hover:text-primary group-hover:translate-x-1 transition-all duration-300" />
               </div>
             </motion.div>
           ))
@@ -192,21 +210,29 @@ export default function LifeProgressMap() {
       </div>
 
       {/* AI Roadmap Advice */}
-      <motion.div custom={goalStats.length + 2} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5">
-        <div className="flex items-center justify-between mb-3">
+      <motion.div custom={goalStats.length + 2} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-6">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Brain className="h-4 w-4 text-chief-amber" />
-            <h2 className="text-sm font-semibold text-foreground">AI Strategic Roadmap</h2>
+            <h2 className="text-sm font-semibold font-display text-foreground">AI Strategic Roadmap</h2>
           </div>
-          <Button variant="ghost" size="sm" onClick={fetchRoadmapAdvice} disabled={aiLoading} className="gap-1.5 text-xs">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={fetchRoadmapAdvice}
+            disabled={aiLoading}
+            className="gap-1.5 text-xs hover:bg-chief-amber/10 hover:text-chief-amber"
+          >
             {aiLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
             Analyze
           </Button>
         </div>
         {roadmapAdvice ? (
-          <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{roadmapAdvice}</p>
+          <div className="p-4 rounded-lg bg-chief-amber/5 border border-chief-amber/10">
+            <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{roadmapAdvice}</p>
+          </div>
         ) : (
-          <p className="text-xs text-muted-foreground">Click "Analyze" to get AI-powered progression advice.</p>
+          <p className="text-xs text-muted-foreground">Click "Analyze" to get AI-powered progression advice based on your goal data.</p>
         )}
       </motion.div>
     </div>

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard, Target, CalendarDays, Focus, BarChart3, Settings,
   Brain, Sparkles, LogOut, FileText, Map, ChevronRight,
@@ -6,6 +7,7 @@ import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
@@ -25,11 +27,25 @@ const navItems = [
   { title: "Settings", url: "/app/settings", icon: Settings },
 ];
 
+const tips = [
+  "Focus on deep work in the morning for maximum impact.",
+  "Review your goals weekly to stay aligned.",
+  "Break big goals into daily actionable tasks.",
+  "Use the Decision Simulator for tough choices.",
+  "Track energy patterns to optimize your schedule.",
+];
+
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
   const navigate = useNavigate();
+  const [tipIndex, setTipIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setTipIndex((prev) => (prev + 1) % tips.length), 12000);
+    return () => clearInterval(timer);
+  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -75,8 +91,15 @@ export function AppSidebar() {
                         }`}
                         activeClassName=""
                       >
-                        <item.icon className="h-4 w-4 flex-shrink-0" />
+                        <item.icon className={`h-4 w-4 flex-shrink-0 transition-transform duration-300 ${isActive ? "scale-110" : ""}`} />
                         {!collapsed && <span>{item.title}</span>}
+                        {!collapsed && isActive && (
+                          <motion.div
+                            layoutId="nav-indicator"
+                            className="ml-auto h-1.5 w-1.5 rounded-full bg-primary"
+                            transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                          />
+                        )}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -89,15 +112,24 @@ export function AppSidebar() {
 
       <SidebarFooter className="p-4 space-y-3">
         {!collapsed && (
-          <div className="glass-card rounded-xl p-3.5 glow-border">
-            <div className="flex items-center gap-2 mb-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-chief-amber" />
-              <span className="text-[10px] font-medium text-foreground uppercase tracking-wider">Chief Tip</span>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Focus on deep work in the morning for maximum impact.
-            </p>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={tipIndex}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.3 }}
+              className="glass-card rounded-xl p-3.5 glow-border"
+            >
+              <div className="flex items-center gap-2 mb-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-chief-amber" />
+                <span className="text-[10px] font-medium text-foreground uppercase tracking-wider">Chief Tip</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {tips[tipIndex]}
+              </p>
+            </motion.div>
+          </AnimatePresence>
         )}
         <Button
           variant="ghost"
