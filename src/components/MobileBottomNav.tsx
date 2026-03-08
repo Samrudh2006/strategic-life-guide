@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-border/30 bg-background/95 backdrop-blur-2xl safe-area-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-border/30 bg-background/95 safe-area-bottom">
       <div className="flex items-center justify-around h-14 px-1">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
