@@ -149,7 +149,7 @@ export default function FloatingChat() {
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-[0_0_30px_-5px_hsl(var(--primary)/0.5)] hover:shadow-[0_0_40px_-5px_hsl(var(--primary)/0.7)] hover:scale-105 transition-all duration-300 max-md:bottom-20 max-md:right-4 max-md:h-12 max-md:w-12"
+            className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-[0_0_30px_-5px_hsl(var(--primary)/0.5)] hover:shadow-[0_0_40px_-5px_hsl(var(--primary)/0.7)] hover:scale-105 transition-all duration-300 max-md:bottom-[5.5rem] max-md:right-4 max-md:h-12 max-md:w-12"
           >
             <Brain className="h-6 w-6 max-md:h-5 max-md:w-5" />
             <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-chief-amber animate-pulse" />
