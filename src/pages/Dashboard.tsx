@@ -12,7 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTasks } from "@/hooks/useTasks";
 import { useGoals } from "@/hooks/useGoals";
 import { useFocusStats } from "@/hooks/useFocusSessions";
-import { useHabits, useHabitCompletions } from "@/hooks/useHabits";
+import { useHabits, useHabitCompletions, calculateStreak } from "@/hooks/useHabits";
 import { useNotifications } from "@/hooks/useNotifications";
 import { supabase } from "@/integrations/supabase/client";
 
