@@ -34,6 +34,10 @@ export default function Dashboard() {
   const { data: tasks, isLoading: tasksLoading } = useTasks();
   const { data: goals, isLoading: goalsLoading } = useGoals();
   const { totalHours, avgHoursPerDay } = useFocusStats();
+  const { data: habits } = useHabits();
+  const { data: completions } = useHabitCompletions();
+  const { requestPermission } = useNotifications();
+  const [notifAsked, setNotifAsked] = useState(false);
 
   const incompleteTasks = tasks?.filter((t) => t.status !== "completed") || [];
   const completedTasks = tasks?.filter((t) => t.status === "completed") || [];
