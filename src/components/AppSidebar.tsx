@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import {
   LayoutDashboard, Target, CalendarDays, Focus, BarChart3, Settings,
   Brain, Sparkles, LogOut, FileText, Map, ChevronRight, Flame, Star, Mic,
+  BookTemplate, Code2, Users, Gift, Plug,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -26,6 +27,11 @@ const navItems = [
   { title: "Habits", url: "/app/habits", icon: Flame },
   { title: "Life Score™", url: "/app/life-score", icon: Star },
   { title: "Voice Notes", url: "/app/voice-notes", icon: Mic },
+  { title: "Templates", url: "/app/templates", icon: BookTemplate },
+  { title: "Teams", url: "/app/teams", icon: Users },
+  { title: "Integrations", url: "/app/integrations", icon: Plug },
+  { title: "Developer API", url: "/app/developer", icon: Code2 },
+  { title: "Referrals", url: "/app/referrals", icon: Gift },
   { title: "Life Map", url: "/app/life-map", icon: Map },
   { title: "Settings", url: "/app/settings", icon: Settings },
 ];
