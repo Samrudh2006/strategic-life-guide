@@ -24,20 +24,24 @@ serve(async (req) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) throw new Error("Unauthorized");
 
-    // Fetch last 7 days of data
     const weekAgo = new Date();
     weekAgo.setDate(weekAgo.getDate() - 7);
     const weekAgoISO = weekAgo.toISOString();
+    const weekAgoDate = weekAgo.toISOString().split("T")[0];
 
-    const [sessionsRes, tasksRes, goalsRes] = await Promise.all([
+    const [sessionsRes, tasksRes, goalsRes, habitsRes, completionsRes] = await Promise.all([
       supabase.from("focus_sessions").select("*").eq("user_id", user.id).gte("started_at", weekAgoISO),
       supabase.from("tasks").select("*").eq("user_id", user.id),
       supabase.from("goals").select("*").eq("user_id", user.id),
+      supabase.from("habits").select("*").eq("user_id", user.id),
+      supabase.from("habit_completions").select("*").eq("user_id", user.id).gte("completed_date", weekAgoDate),
     ]);
 
     const sessions = sessionsRes.data || [];
     const tasks = tasksRes.data || [];
     const goals = goalsRes.data || [];
+    const habits = habitsRes.data || [];
+    const completions = completionsRes.data || [];
 
     const totalFocusMinutes = sessions.reduce((a, s) => a + (s.duration_minutes || 0), 0);
     const completedTasks = tasks.filter((t) => t.status === "completed");
@@ -45,7 +49,21 @@ serve(async (req) => {
     const pendingTasks = tasks.filter((t) => t.status !== "completed");
     const avgGoalProgress = goals.length ? Math.round(goals.reduce((a, g) => a + (g.progress || 0), 0) / goals.length) : 0;
 
-    // Energy pattern: group sessions by hour
+    // Habit stats
+    const habitStats = habits.map((h) => {
+      const hCompletions = completions.filter((c) => c.habit_id === h.id);
+      return {
+        title: h.title,
+        completionsThisWeek: hCompletions.length,
+        target: h.target_per_week || 7,
+        rate: h.target_per_week ? Math.round((hCompletions.length / h.target_per_week) * 100) : 0,
+      };
+    });
+    const avgHabitRate = habitStats.length
+      ? Math.round(habitStats.reduce((a, h) => a + h.rate, 0) / habitStats.length)
+      : 0;
+
+    // Energy pattern
     const hourlyFocus: Record<number, number> = {};
     sessions.forEach((s) => {
       const hour = new Date(s.started_at).getHours();
@@ -65,6 +83,9 @@ serve(async (req) => {
       peakHour: peakHour ? `${peakHour[0]}:00` : "N/A",
       peakHourMinutes: peakHour ? peakHour[1] : 0,
       hourlyFocus,
+      habitsCount: habits.length,
+      avgHabitRate,
+      habitStats,
     };
 
     // Generate AI analysis
@@ -73,6 +94,7 @@ serve(async (req) => {
 
     const goalsList = goals.map((g) => `${g.title} (${g.progress}% done, ${g.category})`).join(", ");
     const pendingList = pendingTasks.slice(0, 5).map((t) => t.title).join(", ");
+    const habitsList = habitStats.map((h) => `${h.title}: ${h.completionsThisWeek}/${h.target} (${h.rate}%)`).join(", ");
 
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -85,7 +107,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an AI Chief of Staff generating a weekly strategy report. Be concise, strategic, and actionable.`,
+            content: "You are an AI Chief of Staff generating a weekly strategy report. Be concise, strategic, and actionable.",
           },
           {
             role: "user",
@@ -98,12 +120,14 @@ Goals: ${goalsList || "None set"}
 Pending tasks: ${pendingList || "None"}
 Peak productivity hour: ${stats.peakHour}
 Average goal progress: ${stats.avgGoalProgress}%
+Habits (${habits.length}): ${habitsList || "None tracked"}
+Average habit completion rate: ${avgHabitRate}%
 
 Provide:
 1. A 1-sentence executive summary
-2. 3 key wins or observations
+2. 3 key wins or observations (include habit insights)
 3. 2-3 strategic recommendations for next week
-4. One habit or pattern insight
+4. One habit or pattern insight based on completion rates
 
 Keep it brief and strategic.`,
           },

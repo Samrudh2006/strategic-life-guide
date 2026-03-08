@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mic, MicOff, Trash2, Loader2, FileText, Clock, Plus, Square } from "lucide-react";
+import { Mic, MicOff, Trash2, Loader2, FileText, Clock, Square, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,10 +21,12 @@ export default function VoiceNotesPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [recordingTime, setRecordingTime] = useState(0);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [ttsLoading, setTtsLoading] = useState<string | null>(null);
   const recognitionRef = useRef<any>(null);
   const timerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Fetch voice notes
   const { data: notes, isLoading } = useQuery({
     queryKey: ["voice-notes", user?.id],
     queryFn: async () => {
@@ -62,6 +64,55 @@ export default function VoiceNotesPage() {
     toast.success("Voice note saved!");
   }, [user, queryClient]);
 
+  const playTTS = async (noteId: string, text: string) => {
+    // Stop current playback
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (playingId === noteId) {
+      setPlayingId(null);
+      return;
+    }
+
+    setTtsLoading(noteId);
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ text, voiceId: "JBFqnCBsd6RMkjVDRZzb" }),
+        }
+      );
+
+      if (!response.ok) throw new Error("TTS failed");
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      setPlayingId(noteId);
+
+      audio.onended = () => {
+        setPlayingId(null);
+        audioRef.current = null;
+        URL.revokeObjectURL(audioUrl);
+      };
+
+      await audio.play();
+    } catch (error) {
+      toast.error("Failed to play audio. Check ElevenLabs connection.");
+      setPlayingId(null);
+    } finally {
+      setTtsLoading(null);
+    }
+  };
+
   const startRecording = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -96,7 +147,6 @@ export default function VoiceNotesPage() {
     };
 
     recognition.onend = () => {
-      // Auto-restart if still recording
       if (isRecording && recognitionRef.current) {
         try { recognitionRef.current.start(); } catch {}
       }
@@ -146,7 +196,7 @@ export default function VoiceNotesPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold font-display text-foreground">Voice Notes</h1>
-            <p className="text-xs text-muted-foreground mt-0.5">Quick capture ideas with speech-to-text</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Quick capture with speech-to-text • Listen back with AI voice</p>
           </div>
         </div>
       </motion.div>
@@ -154,21 +204,13 @@ export default function VoiceNotesPage() {
       {/* Recording Widget */}
       <motion.div custom={0} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-6 glow-border relative overflow-hidden">
         {isRecording && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="absolute inset-0 bg-chief-rose/5 pointer-events-none"
-          />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-chief-rose/5 pointer-events-none" />
         )}
         <div className="relative z-10 text-center space-y-4">
           {isRecording ? (
             <>
               <div className="flex items-center justify-center gap-3">
-                <motion.div
-                  animate={{ scale: [1, 1.3, 1] }}
-                  transition={{ repeat: Infinity, duration: 1.5 }}
-                  className="h-3 w-3 rounded-full bg-chief-rose"
-                />
+                <motion.div animate={{ scale: [1, 1.3, 1] }} transition={{ repeat: Infinity, duration: 1.5 }} className="h-3 w-3 rounded-full bg-chief-rose" />
                 <span className="text-sm font-medium text-chief-rose">Recording</span>
                 <span className="text-sm font-mono text-muted-foreground">{formatTime(recordingTime)}</span>
               </div>
@@ -236,12 +278,28 @@ export default function VoiceNotesPage() {
                       </span>
                     </div>
                   </div>
-                  <button
-                    onClick={() => deleteNote.mutate(note.id)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => playTTS(note.id, note.transcript)}
+                      disabled={ttsLoading === note.id}
+                      className="p-1.5 rounded-lg hover:bg-primary/10 transition-colors"
+                      title="Listen with AI voice"
+                    >
+                      {ttsLoading === note.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                      ) : playingId === note.id ? (
+                        <VolumeX className="h-3.5 w-3.5 text-primary" />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+                      )}
+                    </button>
+                    <button
+                      onClick={() => deleteNote.mutate(note.id)}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             ))}
