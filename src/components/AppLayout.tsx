@@ -29,6 +29,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
       <MobileBottomNav />
       <FloatingChat />
+      <PWAInstallPrompt />
     </SidebarProvider>
   );
 }
