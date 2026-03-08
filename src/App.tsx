@@ -17,6 +17,7 @@ import Analytics from "./pages/Analytics";
 import DecisionSimulator from "./pages/DecisionSimulator";
 import WeeklyReport from "./pages/WeeklyReport";
 import LifeProgressMap from "./pages/LifeProgressMap";
+import LifeScorePage from "./pages/LifeScorePage";
 import SettingsPage from "./pages/SettingsPage";
 import HabitsPage from "./pages/HabitsPage";
 import NotFound from "./pages/NotFound";
