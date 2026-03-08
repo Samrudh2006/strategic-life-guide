@@ -20,6 +20,7 @@ import LifeProgressMap from "./pages/LifeProgressMap";
 import LifeScorePage from "./pages/LifeScorePage";
 import SettingsPage from "./pages/SettingsPage";
 import HabitsPage from "./pages/HabitsPage";
+import VoiceNotesPage from "./pages/VoiceNotesPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
