@@ -14,54 +14,36 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useTasks, useCreateTask, useCompleteTask, useDeleteTask } from "@/hooks/useTasks";
 import { useChiefAI } from "@/hooks/useChiefAI";
 
-interface Task {
-  id: string;
-  title: string;
-  done: boolean;
-  priority: "high" | "medium" | "low";
-  time?: string;
-  estimatedMinutes?: number;
-}
-
-const initialTasks: Task[] = [
-  { id: "1", title: "Finish Python project", done: false, priority: "high", time: "9:00 AM", estimatedMinutes: 120 },
-  { id: "2", title: "Call mentor", done: false, priority: "medium", time: "11:00 AM", estimatedMinutes: 30 },
-  { id: "3", title: "Watch AI lecture", done: true, priority: "high", time: "2:00 PM", estimatedMinutes: 60 },
-  { id: "4", title: "Exercise", done: false, priority: "low", time: "5:00 PM", estimatedMinutes: 45 },
-  { id: "5", title: "Review code PR", done: false, priority: "medium", time: "3:30 PM", estimatedMinutes: 30 },
-];
-
 export default function DailyPlanner() {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const today = new Date().toISOString().split("T")[0];
+  const { data: tasks, isLoading: tasksLoading } = useTasks();
+  const createTask = useCreateTask();
+  const completeTask = useCompleteTask();
+  const deleteTask = useDeleteTask();
+  const { isLoading: aiLoading, analyzePriorities, createSchedule } = useChiefAI();
+
   const [newTask, setNewTask] = useState("");
   const [aiAnalysis, setAiAnalysis] = useState<any | null>(null);
   const [schedule, setSchedule] = useState<any | null>(null);
-  const { isLoading, analyzePriorities, createSchedule } = useChiefAI();
-
-  const toggleTask = (id: string) =>
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
-
-  const removeTask = (id: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
-    setAiAnalysis(null);
-    setSchedule(null);
-  };
 
   const addTask = () => {
     if (!newTask.trim()) return;
-    setTasks((prev) => [
-      ...prev,
-      { id: Date.now().toString(), title: newTask, done: false, priority: "medium" },
-    ]);
+    createTask.mutate({
+      title: newTask,
+      priority: "medium",
+      status: "pending",
+      scheduled_date: today,
+    });
     setNewTask("");
     setAiAnalysis(null);
     setSchedule(null);
   };
 
   const handleAnalyze = async () => {
-    const incompleteTasks = tasks.filter((t) => !t.done).map((t) => t.title);
+    const incompleteTasks = tasks?.filter((t) => t.status !== "completed").map((t) => t.title) || [];
     if (incompleteTasks.length === 0) return;
 
     const result = await analyzePriorities(incompleteTasks);
@@ -71,19 +53,28 @@ export default function DailyPlanner() {
   };
 
   const handleCreateSchedule = async () => {
-    const incompleteTasks = tasks.filter((t) => !t.done);
+    const incompleteTasks = tasks?.filter((t) => t.status !== "completed") || [];
     if (incompleteTasks.length === 0) return;
 
     const result = await createSchedule(
-      incompleteTasks.map((t) => ({ title: t.title, estimatedMinutes: t.estimatedMinutes }))
+      incompleteTasks.map((t) => ({ title: t.title, estimatedMinutes: t.estimated_minutes || undefined }))
     );
     if (result) {
       setSchedule(result);
     }
   };
 
-  const completedCount = tasks.filter((t) => t.done).length;
-  const isOverloaded = tasks.filter((t) => !t.done).length > 5;
+  const incompleteTasks = tasks?.filter((t) => t.status !== "completed") || [];
+  const completedTasks = tasks?.filter((t) => t.status === "completed") || [];
+  const isOverloaded = incompleteTasks.length > 5;
+
+  if (tasksLoading) {
+    return (
+      <div className="p-6 lg:p-8 flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
@@ -92,7 +83,7 @@ export default function DailyPlanner() {
           <div>
             <h1 className="text-2xl font-bold text-foreground">Daily Planner</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              {completedCount}/{tasks.length} tasks completed
+              {completedTasks.length}/{tasks?.length || 0} tasks completed
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -131,8 +122,8 @@ export default function DailyPlanner() {
           onKeyDown={(e) => e.key === "Enter" && addTask()}
           className="bg-secondary/50 border-border/50"
         />
-        <Button onClick={addTask} size="icon" className="flex-shrink-0">
-          <Plus className="h-4 w-4" />
+        <Button onClick={addTask} size="icon" className="flex-shrink-0" disabled={createTask.isPending}>
+          {createTask.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
         </Button>
       </div>
 
@@ -140,10 +131,10 @@ export default function DailyPlanner() {
       <div className="flex gap-2">
         <Button
           onClick={handleAnalyze}
-          disabled={isLoading || tasks.filter((t) => !t.done).length === 0}
+          disabled={aiLoading || incompleteTasks.length === 0}
           className="gap-2 bg-primary hover:bg-primary/90"
         >
-          {isLoading ? (
+          {aiLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Brain className="h-4 w-4" />
@@ -152,11 +143,11 @@ export default function DailyPlanner() {
         </Button>
         <Button
           onClick={handleCreateSchedule}
-          disabled={isLoading || tasks.filter((t) => !t.done).length === 0}
+          disabled={aiLoading || incompleteTasks.length === 0}
           variant="outline"
           className="gap-2"
         >
-          {isLoading ? (
+          {aiLoading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Sparkles className="h-4 w-4" />
@@ -169,28 +160,28 @@ export default function DailyPlanner() {
         {/* Task List */}
         <div className="lg:col-span-3 space-y-2">
           <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Tasks</h2>
+          
+          {tasks?.length === 0 && (
+            <div className="glass-card rounded-xl p-8 text-center">
+              <Clock className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
+              <p className="text-sm text-muted-foreground">No tasks yet. Add your first task to get started!</p>
+            </div>
+          )}
+
           <AnimatePresence>
-            {tasks.map((task) => (
+            {incompleteTasks.map((task) => (
               <motion.div
                 key={task.id}
                 layout
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 10 }}
-                className={`flex items-center gap-3 p-3 rounded-lg transition-all group ${
-                  task.done ? "bg-secondary/20" : "glass-card"
-                }`}
+                className="flex items-center gap-3 p-3 rounded-lg glass-card group"
               >
-                <button onClick={() => toggleTask(task.id)}>
-                  {task.done ? (
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                  ) : (
-                    <Circle className="h-4 w-4 text-muted-foreground" />
-                  )}
+                <button onClick={() => completeTask.mutate({ id: task.id, completed: true })}>
+                  <Circle className="h-4 w-4 text-muted-foreground hover:text-primary transition-colors" />
                 </button>
-                <span className={`flex-1 text-sm ${task.done ? "line-through text-muted-foreground" : "text-foreground"}`}>
-                  {task.title}
-                </span>
+                <span className="flex-1 text-sm text-foreground">{task.title}</span>
                 <span className={`text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full ${
                   task.priority === "high"
                     ? "bg-chief-rose/10 text-chief-rose"
@@ -200,14 +191,14 @@ export default function DailyPlanner() {
                 }`}>
                   {task.priority}
                 </span>
-                {task.time && (
+                {task.estimated_minutes && (
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    {task.time}
+                    {task.estimated_minutes}m
                   </span>
                 )}
                 <button
-                  onClick={() => removeTask(task.id)}
+                  onClick={() => deleteTask.mutate(task.id)}
                   className="opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
@@ -215,6 +206,32 @@ export default function DailyPlanner() {
               </motion.div>
             ))}
           </AnimatePresence>
+
+          {/* Completed Tasks */}
+          {completedTasks.length > 0 && (
+            <div className="mt-4">
+              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                Completed ({completedTasks.length})
+              </h2>
+              {completedTasks.map((task) => (
+                <motion.div
+                  key={task.id}
+                  className="flex items-center gap-3 p-3 rounded-lg bg-secondary/20 group mb-2"
+                >
+                  <button onClick={() => completeTask.mutate({ id: task.id, completed: false })}>
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                  </button>
+                  <span className="flex-1 text-sm text-muted-foreground line-through">{task.title}</span>
+                  <button
+                    onClick={() => deleteTask.mutate(task.id)}
+                    className="opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                  </button>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* AI Analysis Panel */}
@@ -234,18 +251,14 @@ export default function DailyPlanner() {
                 {aiAnalysis.topPriorities?.map((p: any, i: number) => (
                   <div key={i} className="p-3 rounded-lg bg-secondary/40">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-mono text-muted-foreground">
-                        #{i + 1}
-                      </span>
-                      <span
-                        className={`text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full ${
-                          p.impact === "high"
-                            ? "bg-chief-rose/10 text-chief-rose"
-                            : p.impact === "medium"
-                            ? "bg-chief-amber/10 text-chief-amber"
-                            : "bg-muted text-muted-foreground"
-                        }`}
-                      >
+                      <span className="text-xs font-mono text-muted-foreground">#{i + 1}</span>
+                      <span className={`text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full ${
+                        p.impact === "high"
+                          ? "bg-chief-rose/10 text-chief-rose"
+                          : p.impact === "medium"
+                          ? "bg-chief-amber/10 text-chief-amber"
+                          : "bg-muted text-muted-foreground"
+                      }`}>
                         {p.impact} impact
                       </span>
                     </div>
@@ -255,7 +268,6 @@ export default function DailyPlanner() {
                 ))}
               </div>
 
-              {/* Warnings */}
               {aiAnalysis.warnings?.length > 0 && (
                 <div className="p-3 rounded-lg bg-chief-amber/10 border border-chief-amber/20">
                   <div className="flex items-center gap-2 mb-2">
@@ -270,28 +282,12 @@ export default function DailyPlanner() {
                 </div>
               )}
 
-              {/* Strategic Advice */}
               <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
                 <p className="text-xs text-muted-foreground">
                   <span className="text-primary font-medium">Chief Advice:</span>{" "}
                   {aiAnalysis.strategicAdvice}
                 </p>
               </div>
-
-              {/* Goal Alignment */}
-              {aiAnalysis.goalAlignment && (
-                <div className="p-3 rounded-lg bg-secondary/30">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium">Goal Alignment</span>
-                    <span className="text-sm font-bold text-primary">
-                      {aiAnalysis.goalAlignment.score}%
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    {aiAnalysis.goalAlignment.feedback}
-                  </p>
-                </div>
-              )}
             </motion.div>
           )}
 
@@ -323,9 +319,7 @@ export default function DailyPlanner() {
                       {item.timeBlock}
                     </span>
                     <span className="text-xs flex-1">{item.task}</span>
-                    <span className="text-[10px] text-muted-foreground">
-                      {item.duration}
-                    </span>
+                    <span className="text-[10px] text-muted-foreground">{item.duration}</span>
                   </div>
                 ))}
               </div>
@@ -343,7 +337,6 @@ export default function DailyPlanner() {
             </motion.div>
           )}
 
-          {/* Default state */}
           {!aiAnalysis && !schedule && (
             <div className="glass-card rounded-xl p-5">
               <div className="flex items-center gap-2 mb-3">
