@@ -61,10 +61,10 @@ const templates: Template[] = [
     roleIcon: GraduationCap,
     roleColor: "chief-blue",
     goals: [
-      { title: "Achieve 3.8+ GPA this semester", category: "career", description: "Focus on academic excellence" },
+      { title: "Achieve 3.8+ GPA this semester", category: "learning", description: "Focus on academic excellence" },
       { title: "Land summer internship", category: "career", description: "Apply to 20+ companies" },
-      { title: "Build a strong network", category: "relationships", description: "Connect with professors and peers" },
-      { title: "Develop a daily study routine", category: "personal_growth", description: "Consistent deep study sessions" },
+      { title: "Build a strong network", category: "life", description: "Connect with professors and peers" },
+      { title: "Develop a daily study routine", category: "learning", description: "Consistent deep study sessions" },
     ],
     habits: [
       { title: "Study 3 hours focused", frequency: "daily", target_per_week: 6, color: "chief-blue" },
