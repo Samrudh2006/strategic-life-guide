@@ -115,17 +115,17 @@ Keep each bullet to 1 short sentence.`,
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-4 md:space-y-6">
       {/* Greeting */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <h1 className="text-2xl lg:text-3xl font-bold font-display text-foreground">
+        <h1 className="text-xl md:text-2xl lg:text-3xl font-bold font-display text-foreground">
           {getGreeting()}, <span className="gradient-text">{userName}</span>
         </h1>
-        <p className="text-muted-foreground mt-1.5 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs md:text-sm">
           Your AI Chief of Staff is ready. Here's your strategic briefing.
         </p>
       </motion.div>
