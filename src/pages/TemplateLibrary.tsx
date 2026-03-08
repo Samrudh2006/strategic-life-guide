@@ -26,7 +26,7 @@ const templates: Template[] = [
       { title: "Scale revenue to $1M ARR", category: "career", description: "Focus on growth metrics and sales pipeline" },
       { title: "Build leadership team", category: "career", description: "Hire 3 key leadership positions" },
       { title: "Maintain work-life balance", category: "health", description: "Protect personal time despite company demands" },
-      { title: "Network with 50 industry leaders", category: "relationships", description: "Expand strategic connections" },
+      { title: "Network with 50 industry leaders", category: "life", description: "Expand strategic connections" },
     ],
     habits: [
       { title: "Morning strategy review", frequency: "daily", target_per_week: 5, color: "primary" },
@@ -44,7 +44,7 @@ const templates: Template[] = [
     goals: [
       { title: "Master a new framework", category: "career", description: "Deep dive into a trending technology" },
       { title: "Ship 2 side projects", category: "career", description: "Build and launch personal projects" },
-      { title: "Contribute to open source", category: "personal_growth", description: "Make meaningful OSS contributions" },
+      { title: "Contribute to open source", category: "learning", description: "Make meaningful OSS contributions" },
       { title: "Improve system design skills", category: "career", description: "Study distributed systems" },
     ],
     habits: [
@@ -61,10 +61,10 @@ const templates: Template[] = [
     roleIcon: GraduationCap,
     roleColor: "chief-blue",
     goals: [
-      { title: "Achieve 3.8+ GPA this semester", category: "career", description: "Focus on academic excellence" },
+      { title: "Achieve 3.8+ GPA this semester", category: "learning", description: "Focus on academic excellence" },
       { title: "Land summer internship", category: "career", description: "Apply to 20+ companies" },
-      { title: "Build a strong network", category: "relationships", description: "Connect with professors and peers" },
-      { title: "Develop a daily study routine", category: "personal_growth", description: "Consistent deep study sessions" },
+      { title: "Build a strong network", category: "life", description: "Connect with professors and peers" },
+      { title: "Develop a daily study routine", category: "learning", description: "Consistent deep study sessions" },
     ],
     habits: [
       { title: "Study 3 hours focused", frequency: "daily", target_per_week: 6, color: "chief-blue" },
@@ -82,8 +82,8 @@ const templates: Template[] = [
     goals: [
       { title: "Complete portfolio redesign", category: "career", description: "Showcase best work with modern design" },
       { title: "Grow audience to 10K", category: "career", description: "Build social media presence" },
-      { title: "Learn a new creative tool", category: "personal_growth", description: "Expand skillset" },
-      { title: "Launch a passion project", category: "personal_growth", description: "Create something meaningful" },
+      { title: "Learn a new creative tool", category: "learning", description: "Expand skillset" },
+      { title: "Launch a passion project", category: "life", description: "Create something meaningful" },
     ],
     habits: [
       { title: "Creative work (2 hours)", frequency: "daily", target_per_week: 6, color: "chief-rose" },
