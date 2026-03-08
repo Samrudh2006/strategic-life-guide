@@ -1,19 +1,13 @@
 import { motion } from "framer-motion";
-import { BarChart3, TrendingUp, Target, Clock, Loader2 } from "lucide-react";
+import { BarChart3, TrendingUp, Target, Clock, Loader2, Zap, Brain } from "lucide-react";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  Tooltip,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer,
+  AreaChart, Area, Tooltip,
 } from "recharts";
 import { useTasks } from "@/hooks/useTasks";
 import { useGoals } from "@/hooks/useGoals";
 import { useFocusSessions, useFocusStats } from "@/hooks/useFocusSessions";
+import { useEnergyPatterns } from "@/hooks/useEnergyPatterns";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
@@ -28,10 +22,10 @@ export default function Analytics() {
   const { data: goals, isLoading: goalsLoading } = useGoals();
   const { data: focusSessions, isLoading: sessionsLoading } = useFocusSessions(7);
   const { totalHours, avgHoursPerDay, sessionsCount } = useFocusStats();
+  const energy = useEnergyPatterns(30);
 
   const completedTasks = tasks?.filter((t) => t.status === "completed") || [];
 
-  // Build focus data by day
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const focusData = days.map((day, index) => {
     const dayHours = focusSessions
@@ -40,7 +34,6 @@ export default function Analytics() {
     return { day, hours: Math.round(dayHours * 10) / 10 };
   });
 
-  // Calculate productivity trend (simple mock based on completed tasks)
   const productivityData = [
     { week: "W1", score: 65 },
     { week: "W2", score: 72 },
@@ -52,7 +45,6 @@ export default function Analytics() {
   const goalProgress = goals?.map((goal) => ({
     name: goal.title,
     progress: goal.progress,
-    color: `hsl(var(--primary))`,
   })) || [];
 
   const isLoading = tasksLoading || goalsLoading || sessionsLoading;
@@ -64,6 +56,8 @@ export default function Analytics() {
       </div>
     );
   }
+
+  const maxMinutes = Math.max(...energy.hourlyPatterns.map((h) => h.totalMinutes), 1);
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -99,10 +93,7 @@ export default function Analytics() {
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
               <XAxis dataKey="day" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }}
-                labelStyle={{ color: "hsl(var(--foreground))" }}
-              />
+              <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "hsl(var(--foreground))" }} />
               <Bar dataKey="hours" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -128,8 +119,50 @@ export default function Analytics() {
           </ResponsiveContainer>
         </motion.div>
 
+        {/* Energy Pattern Detection */}
+        <motion.div custom={6} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5 lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-chief-amber" />
+              <h2 className="text-sm font-semibold text-foreground">Energy Pattern Detection</h2>
+            </div>
+            {energy.peakHours.length > 0 && (
+              <span className="text-xs text-chief-amber">Peak: {energy.peakHours.join(", ")}</span>
+            )}
+          </div>
+          {/* Hourly Heatmap */}
+          <div className="flex gap-1 items-end h-24 mb-2">
+            {energy.hourlyPatterns.map((h) => {
+              const height = h.totalMinutes > 0 ? Math.max(8, (h.totalMinutes / maxMinutes) * 100) : 4;
+              const isPeak = energy.peakHours.includes(h.label);
+              return (
+                <div key={h.hour} className="flex-1 flex flex-col items-center gap-1" title={`${h.label}: ${h.totalMinutes}min, ${h.sessionsCount} sessions`}>
+                  <motion.div
+                    initial={{ height: 4 }}
+                    animate={{ height: `${height}%` }}
+                    transition={{ duration: 0.8, delay: h.hour * 0.02 }}
+                    className={`w-full rounded-t-sm ${isPeak ? "bg-chief-amber" : "bg-primary/40"}`}
+                    style={{ minHeight: 4 }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="flex justify-between text-[9px] text-muted-foreground px-0.5">
+            <span>12am</span><span>4am</span><span>8am</span><span>12pm</span><span>4pm</span><span>8pm</span><span>11pm</span>
+          </div>
+          {/* AI Recommendation */}
+          <div className="mt-4 p-3 rounded-lg bg-chief-amber/5 border border-chief-amber/10">
+            <div className="flex items-center gap-2 mb-1">
+              <Brain className="h-3 w-3 text-chief-amber" />
+              <span className="text-[10px] text-chief-amber font-medium uppercase tracking-wider">Pattern Insight</span>
+            </div>
+            <p className="text-xs text-muted-foreground">{energy.recommendation}</p>
+          </div>
+        </motion.div>
+
         {/* Task Stats */}
-        <motion.div custom={6} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5">
+        <motion.div custom={7} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5">
           <h2 className="text-sm font-semibold text-foreground mb-4">Task Completion</h2>
           <div className="grid grid-cols-3 gap-4">
             <div className="text-center p-4 rounded-lg bg-secondary/30">
@@ -150,7 +183,7 @@ export default function Analytics() {
         </motion.div>
 
         {/* Goal Progress */}
-        <motion.div custom={7} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5">
+        <motion.div custom={8} variants={fadeUp} initial="hidden" animate="visible" className="glass-card rounded-xl p-5">
           <h2 className="text-sm font-semibold text-foreground mb-4">Goal Progress</h2>
           {goalProgress.length === 0 ? (
             <div className="text-center py-8">

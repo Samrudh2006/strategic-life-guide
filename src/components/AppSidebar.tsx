@@ -8,6 +8,8 @@ import {
   Brain,
   Sparkles,
   LogOut,
+  FileText,
+  Map,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -34,6 +36,8 @@ const navItems = [
   { title: "Focus Mode", url: "/app/focus", icon: Focus },
   { title: "Decisions", url: "/app/decisions", icon: Brain },
   { title: "Analytics", url: "/app/analytics", icon: BarChart3 },
+  { title: "Weekly Report", url: "/app/report", icon: FileText },
+  { title: "Life Map", url: "/app/life-map", icon: Map },
   { title: "Settings", url: "/app/settings", icon: Settings },
 ];
 
