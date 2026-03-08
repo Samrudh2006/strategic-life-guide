@@ -64,6 +64,11 @@ const App = () => (
             <Route path="/app/habits" element={<ProtectedRoute><HabitsPage /></ProtectedRoute>} />
             <Route path="/app/voice-notes" element={<ProtectedRoute><VoiceNotesPage /></ProtectedRoute>} />
             <Route path="/app/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+            <Route path="/app/templates" element={<ProtectedRoute><TemplateLibrary /></ProtectedRoute>} />
+            <Route path="/app/developer" element={<ProtectedRoute><DeveloperPage /></ProtectedRoute>} />
+            <Route path="/app/teams" element={<ProtectedRoute><TeamsPage /></ProtectedRoute>} />
+            <Route path="/app/referrals" element={<ProtectedRoute><ReferralsPage /></ProtectedRoute>} />
+            <Route path="/app/integrations" element={<ProtectedRoute><IntegrationsPage /></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
