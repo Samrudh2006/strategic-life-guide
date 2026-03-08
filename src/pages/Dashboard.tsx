@@ -273,9 +273,9 @@ Keep each bullet to 1 short sentence.`,
         variants={fadeUp}
         initial="hidden"
         animate="visible"
-        className="glass-card rounded-xl p-5"
+        className="glass-card rounded-xl p-4 md:p-5"
       >
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center justify-between mb-3 md:mb-5">
           <div className="flex items-center gap-2.5">
             <div className="h-7 w-7 rounded-lg bg-chief-purple/10 flex items-center justify-center">
               <Target className="h-3.5 w-3.5 text-chief-purple" />

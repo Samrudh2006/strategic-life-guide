@@ -249,7 +249,7 @@ export default function FloatingChat() {
             </div>
 
             {/* Input */}
-            <div className="p-3 border-t border-border/30 bg-card/30">
+            <div className="p-3 border-t border-border/30 bg-card/30 safe-area-bottom">
               <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
                 <input
                   ref={inputRef}
