@@ -256,67 +256,15 @@ Keep each bullet to 1 short sentence.`,
           </div>
         </motion.div>
 
-        {/* AI Strategic Advice */}
-        <motion.div
-          custom={5}
-          variants={fadeUp}
-          initial="hidden"
-          animate="visible"
-          className="glass-card rounded-xl p-5"
-        >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-lg bg-chief-amber/10 flex items-center justify-center">
-                <Brain className="h-3.5 w-3.5 text-chief-amber" />
-              </div>
-              <h2 className="text-sm font-semibold font-display text-foreground">Chief Advice</h2>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={fetchDailyAdvice}
-              disabled={isLoadingAdvice}
-              className="h-7 w-7 p-0"
-            >
-              {isLoadingAdvice ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <RefreshCw className="h-3 w-3" />
-              )}
-            </Button>
-          </div>
-
-          {aiAdvice ? (
-            <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/10">
-              <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{aiAdvice}</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex gap-3 p-3.5 rounded-xl bg-secondary/30 border border-border/20">
-                <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0 text-chief-amber" />
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {incompleteTasks.length > 5
-                    ? "You have many tasks today. Focus on high-impact items first."
-                    : "Add your tasks to get personalized advice."}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={fetchDailyAdvice}
-                disabled={isLoadingAdvice}
-                className="w-full mt-2 gap-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5"
-              >
-                {isLoadingAdvice ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3 w-3" />
-                )}
-                Get AI Advice
-              </Button>
-            </div>
-          )}
-        </motion.div>
+        {/* AI Daily Briefing */}
+        <DailyBriefing
+          incompleteTasks={incompleteTasks}
+          goals={goals?.map(g => ({ title: g.title, progress: g.progress })) || []}
+          completedCount={completedTasks.length}
+          totalCount={tasks?.length || 0}
+          totalHours={totalHours}
+          avgHoursPerDay={avgHoursPerDay}
+        />
       </div>
 
       {/* Goals Overview */}
