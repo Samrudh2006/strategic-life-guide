@@ -45,7 +45,10 @@ export type Database = {
           created_at: string
           id: string
           options: Json
+          outcome: string | null
+          outcome_date: string | null
           question: string
+          satisfaction_score: number | null
           user_id: string
         }
         Insert: {
@@ -54,7 +57,10 @@ export type Database = {
           created_at?: string
           id?: string
           options?: Json
+          outcome?: string | null
+          outcome_date?: string | null
           question: string
+          satisfaction_score?: number | null
           user_id: string
         }
         Update: {
@@ -63,7 +69,10 @@ export type Database = {
           created_at?: string
           id?: string
           options?: Json
+          outcome?: string | null
+          outcome_date?: string | null
           question?: string
+          satisfaction_score?: number | null
           user_id?: string
         }
         Relationships: []
@@ -335,6 +344,33 @@ export type Database = {
           updated_at?: string
           user_id?: string
           work_style?: string | null
+        }
+        Relationships: []
+      }
+      voice_notes: {
+        Row: {
+          created_at: string
+          duration_seconds: number | null
+          id: string
+          title: string | null
+          transcript: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          title?: string | null
+          transcript: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number | null
+          id?: string
+          title?: string | null
+          transcript?: string
+          user_id?: string
         }
         Relationships: []
       }
