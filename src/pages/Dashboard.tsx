@@ -198,13 +198,13 @@ Keep each bullet to 1 short sentence.`,
         );
       })()}
 
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-3 gap-3 md:gap-4">
         <motion.div
           custom={4}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="glass-card rounded-xl p-5 lg:col-span-2"
+          className="glass-card rounded-xl p-4 md:p-5 lg:col-span-2"
         >
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
