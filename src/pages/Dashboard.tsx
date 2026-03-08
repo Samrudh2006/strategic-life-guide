@@ -2,17 +2,8 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
-  Zap,
-  Target,
-  Clock,
-  TrendingUp,
-  Sparkles,
-  Brain,
-  AlertTriangle,
-  CheckCircle2,
-  ArrowRight,
-  Loader2,
-  RefreshCw,
+  Zap, Target, Clock, TrendingUp, Sparkles, Brain,
+  AlertTriangle, CheckCircle2, ArrowRight, Loader2, RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useChiefAI } from "@/hooks/useChiefAI";
@@ -23,18 +14,17 @@ import { useFocusStats } from "@/hooks/useFocusSessions";
 import { supabase } from "@/integrations/supabase/client";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 20 },
   visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.08, duration: 0.4, ease: "easeOut" as const },
+    opacity: 1, y: 0,
+    transition: { delay: i * 0.06, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [userName, setUserName] = useState("there");
-  const [aiAdvice, setAiAdvice] = useState<string>("");
+  const [aiAdvice, setAiAdvice] = useState("");
   const [isLoadingAdvice, setIsLoadingAdvice] = useState(false);
   const { getStrategicAdvice } = useChiefAI();
 
@@ -58,10 +48,7 @@ export default function Dashboard() {
         .select("display_name")
         .eq("id", user.id)
         .single();
-
-      if (profile?.display_name) {
-        setUserName(profile.display_name);
-      }
+      if (profile?.display_name) setUserName(profile.display_name);
     };
     fetchUserProfile();
   }, [user]);
@@ -76,26 +63,16 @@ export default function Dashboard() {
   const fetchDailyAdvice = async () => {
     setIsLoadingAdvice(true);
     setAiAdvice("");
-
     const taskTitles = incompleteTasks.map((t) => t.title).join(", ") || "no tasks";
     const goalTitles = goals?.map((g) => g.title).join(", ") || "no goals";
-
     await getStrategicAdvice(
       `Give me a brief daily strategic briefing. It's ${getGreeting().toLowerCase()}.
-      
 My tasks today: ${taskTitles}
 My goals: ${goalTitles}
 Goal progress: ${avgGoalProgress}%
-
-Give me 2-3 short, actionable insights about:
-1. What I should prioritize today
-2. Any concerns about my schedule or goal alignment
-3. One strategic tip for maximum impact
-
-Keep it very concise - max 3-4 sentences total.`,
+Give me 2-3 short, actionable insights. Keep it very concise - max 3-4 sentences total.`,
       (chunk) => setAiAdvice((prev) => prev + chunk)
     );
-
     setIsLoadingAdvice(false);
   };
 
@@ -104,7 +81,10 @@ Keep it very concise - max 3-4 sentences total.`,
   if (isLoading) {
     return (
       <div className="p-6 lg:p-8 flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <p className="text-xs text-muted-foreground">Loading your briefing...</p>
+        </div>
       </div>
     );
   }
@@ -115,12 +95,12 @@ Keep it very concise - max 3-4 sentences total.`,
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
+        <h1 className="text-2xl lg:text-3xl font-bold font-display text-foreground">
           {getGreeting()}, <span className="gradient-text">{userName}</span>
         </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
+        <p className="text-muted-foreground mt-1.5 text-sm">
           Your AI Chief of Staff is ready. Here's your strategic briefing.
         </p>
       </motion.div>
@@ -139,15 +119,15 @@ Keep it very concise - max 3-4 sentences total.`,
             variants={fadeUp}
             initial="hidden"
             animate="visible"
-            className="glass-card rounded-xl p-4"
+            className="stat-card rounded-xl"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className={`h-8 w-8 rounded-lg ${stat.bg} flex items-center justify-center`}>
+              <div className={`h-9 w-9 rounded-xl ${stat.bg} flex items-center justify-center`}>
                 <stat.icon className={`h-4 w-4 ${stat.color}`} />
               </div>
             </div>
-            <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{stat.label}</p>
+            <p className="text-2xl font-bold font-display text-foreground">{stat.value}</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5 uppercase tracking-wider">{stat.label}</p>
           </motion.div>
         ))}
       </div>
@@ -161,39 +141,42 @@ Keep it very concise - max 3-4 sentences total.`,
           animate="visible"
           className="glass-card rounded-xl p-5 lg:col-span-2"
         >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-primary" />
-              <h2 className="text-sm font-semibold text-foreground">Today's Focus</h2>
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2.5">
+              <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Zap className="h-3.5 w-3.5 text-primary" />
+              </div>
+              <h2 className="text-sm font-semibold font-display text-foreground">Today's Focus</h2>
             </div>
             <Link to="/app/planner">
-              <Button variant="ghost" size="sm" className="text-xs gap-1">
+              <Button variant="ghost" size="sm" className="text-xs gap-1.5 text-muted-foreground hover:text-primary">
                 View all <ArrowRight className="h-3 w-3" />
               </Button>
             </Link>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {topTasks.length === 0 ? (
-              <div className="text-center py-6">
-                <Clock className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+              <div className="text-center py-8">
+                <div className="h-12 w-12 rounded-xl bg-secondary/50 flex items-center justify-center mx-auto mb-3">
+                  <Clock className="h-5 w-5 text-muted-foreground" />
+                </div>
                 <p className="text-sm text-muted-foreground">No tasks yet.</p>
                 <Link to="/app/planner">
-                  <Button variant="outline" size="sm" className="mt-2">
-                    Add Tasks
-                  </Button>
+                  <Button variant="outline" size="sm" className="mt-3">Add Tasks</Button>
                 </Link>
               </div>
             ) : (
               topTasks.map((task, i) => (
-                <div
+                <motion.div
                   key={task.id}
-                  className="flex items-center gap-3 p-3 rounded-lg bg-secondary/40 hover:bg-secondary/60 transition-colors group"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.3 + i * 0.05 }}
+                  className="flex items-center gap-3 p-3.5 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-all duration-300 group border border-transparent hover:border-border/30"
                 >
-                  <span className="text-xs font-mono text-muted-foreground w-5">
-                    {i + 1}.
-                  </span>
-                  <span className="flex-1 text-sm text-foreground">{task.title}</span>
-                  <span className={`text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full ${
+                  <span className="text-xs font-mono text-muted-foreground w-5">{i + 1}.</span>
+                  <span className="flex-1 text-sm text-foreground font-medium">{task.title}</span>
+                  <span className={`text-[10px] uppercase tracking-wider font-medium px-2.5 py-1 rounded-full ${
                     task.priority === "high"
                       ? "bg-chief-rose/10 text-chief-rose"
                       : task.priority === "medium"
@@ -202,7 +185,7 @@ Keep it very concise - max 3-4 sentences total.`,
                   }`}>
                     {task.priority}
                   </span>
-                </div>
+                </motion.div>
               ))
             )}
           </div>
@@ -217,9 +200,11 @@ Keep it very concise - max 3-4 sentences total.`,
           className="glass-card rounded-xl p-5"
         >
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Brain className="h-4 w-4 text-chief-amber" />
-              <h2 className="text-sm font-semibold text-foreground">Chief Advice</h2>
+            <div className="flex items-center gap-2.5">
+              <div className="h-7 w-7 rounded-lg bg-chief-amber/10 flex items-center justify-center">
+                <Brain className="h-3.5 w-3.5 text-chief-amber" />
+              </div>
+              <h2 className="text-sm font-semibold font-display text-foreground">Chief Advice</h2>
             </div>
             <Button
               variant="ghost"
@@ -237,14 +222,12 @@ Keep it very concise - max 3-4 sentences total.`,
           </div>
 
           {aiAdvice ? (
-            <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-              <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                {aiAdvice}
-              </p>
+            <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/10">
+              <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">{aiAdvice}</p>
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="flex gap-3 p-3 rounded-lg bg-secondary/30">
+              <div className="flex gap-3 p-3.5 rounded-xl bg-secondary/30 border border-border/20">
                 <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0 text-chief-amber" />
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {incompleteTasks.length > 5
@@ -257,7 +240,7 @@ Keep it very concise - max 3-4 sentences total.`,
                 size="sm"
                 onClick={fetchDailyAdvice}
                 disabled={isLoadingAdvice}
-                className="w-full mt-2 gap-2"
+                className="w-full mt-2 gap-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5"
               >
                 {isLoadingAdvice ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -279,33 +262,39 @@ Keep it very concise - max 3-4 sentences total.`,
         animate="visible"
         className="glass-card rounded-xl p-5"
       >
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Target className="h-4 w-4 text-chief-purple" />
-            <h2 className="text-sm font-semibold text-foreground">Goal Progress</h2>
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-2.5">
+            <div className="h-7 w-7 rounded-lg bg-chief-purple/10 flex items-center justify-center">
+              <Target className="h-3.5 w-3.5 text-chief-purple" />
+            </div>
+            <h2 className="text-sm font-semibold font-display text-foreground">Goal Progress</h2>
           </div>
           <Link to="/app/goals">
-            <Button variant="ghost" size="sm" className="text-xs gap-1">
+            <Button variant="ghost" size="sm" className="text-xs gap-1.5 text-muted-foreground hover:text-primary">
               View all <ArrowRight className="h-3 w-3" />
             </Button>
           </Link>
         </div>
         {goals?.length === 0 ? (
-          <div className="text-center py-4">
+          <div className="text-center py-6">
             <p className="text-sm text-muted-foreground">No goals yet.</p>
             <Link to="/app/goals">
-              <Button variant="outline" size="sm" className="mt-2">
-                Add Goals
-              </Button>
+              <Button variant="outline" size="sm" className="mt-3">Add Goals</Button>
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {goals?.slice(0, 4).map((goal) => (
-              <div key={goal.id} className="text-center p-3 rounded-lg bg-secondary/30">
-                <p className="text-xl font-bold text-foreground">{goal.progress}%</p>
-                <p className="text-[11px] text-muted-foreground mt-1 truncate">{goal.title}</p>
-              </div>
+            {goals?.slice(0, 4).map((goal, i) => (
+              <motion.div 
+                key={goal.id} 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.4 + i * 0.05 }}
+                className="text-center p-4 rounded-xl bg-secondary/30 border border-border/20 hover:border-primary/20 transition-all duration-300"
+              >
+                <p className="text-2xl font-bold font-display gradient-text">{goal.progress}%</p>
+                <p className="text-[11px] text-muted-foreground mt-1.5 truncate">{goal.title}</p>
+              </motion.div>
             ))}
           </div>
         )}
@@ -319,34 +308,27 @@ Keep it very concise - max 3-4 sentences total.`,
         animate="visible"
         className="grid grid-cols-2 md:grid-cols-4 gap-3"
       >
-        <Link to="/app/decisions">
-          <div className="glass-card rounded-xl p-4 hover:border-primary/30 transition-colors cursor-pointer">
-            <Brain className="h-5 w-5 text-chief-purple mb-2" />
-            <p className="text-sm font-medium">Decision Simulator</p>
-            <p className="text-xs text-muted-foreground">Analyze choices</p>
-          </div>
-        </Link>
-        <Link to="/app/focus">
-          <div className="glass-card rounded-xl p-4 hover:border-primary/30 transition-colors cursor-pointer">
-            <Zap className="h-5 w-5 text-primary mb-2" />
-            <p className="text-sm font-medium">Focus Mode</p>
-            <p className="text-xs text-muted-foreground">Start deep work</p>
-          </div>
-        </Link>
-        <Link to="/app/goals">
-          <div className="glass-card rounded-xl p-4 hover:border-primary/30 transition-colors cursor-pointer">
-            <Target className="h-5 w-5 text-chief-rose mb-2" />
-            <p className="text-sm font-medium">Goals</p>
-            <p className="text-xs text-muted-foreground">Track progress</p>
-          </div>
-        </Link>
-        <Link to="/app/analytics">
-          <div className="glass-card rounded-xl p-4 hover:border-primary/30 transition-colors cursor-pointer">
-            <TrendingUp className="h-5 w-5 text-chief-amber mb-2" />
-            <p className="text-sm font-medium">Analytics</p>
-            <p className="text-xs text-muted-foreground">View insights</p>
-          </div>
-        </Link>
+        {[
+          { to: "/app/decisions", icon: Brain, color: "text-chief-purple", bg: "bg-chief-purple/10", title: "Decision Simulator", desc: "Analyze choices" },
+          { to: "/app/focus", icon: Zap, color: "text-primary", bg: "bg-primary/10", title: "Focus Mode", desc: "Start deep work" },
+          { to: "/app/goals", icon: Target, color: "text-chief-rose", bg: "bg-chief-rose/10", title: "Goals", desc: "Track progress" },
+          { to: "/app/analytics", icon: TrendingUp, color: "text-chief-amber", bg: "bg-chief-amber/10", title: "Analytics", desc: "View insights" },
+        ].map((item, i) => (
+          <Link key={item.to} to={item.to}>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 + i * 0.05 }}
+              className="glass-card-hover rounded-xl p-4 cursor-pointer group"
+            >
+              <div className={`h-10 w-10 rounded-xl ${item.bg} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-500`}>
+                <item.icon className={`h-5 w-5 ${item.color}`} />
+              </div>
+              <p className="text-sm font-semibold font-display">{item.title}</p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">{item.desc}</p>
+            </motion.div>
+          </Link>
+        ))}
       </motion.div>
     </div>
   );
