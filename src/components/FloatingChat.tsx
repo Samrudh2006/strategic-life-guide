@@ -165,7 +165,7 @@ export default function FloatingChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-6 right-6 z-50 w-[380px] h-[520px] max-md:inset-x-0 max-md:bottom-0 max-md:top-0 max-md:w-full max-md:h-full max-md:rounded-none rounded-2xl border border-border/50 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-15px_hsl(0_0%_0%/0.6)] flex flex-col overflow-hidden"
+            className="fixed bottom-6 right-6 z-50 w-[380px] h-[520px] max-md:inset-x-0 max-md:bottom-0 max-md:top-0 max-md:w-full max-md:h-full max-md:rounded-none rounded-2xl border border-border/50 bg-background/98 md:backdrop-blur-2xl shadow-[0_20px_60px_-15px_hsl(0_0%_0%/0.6)] flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-border/30 bg-card/50">

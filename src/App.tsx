@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,30 +11,49 @@ import LandingPage from "./pages/LandingPage";
 import AuthPage from "./pages/AuthPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import Dashboard from "./pages/Dashboard";
-import Goals from "./pages/Goals";
-import DailyPlanner from "./pages/DailyPlanner";
-import FocusMode from "./pages/FocusMode";
-import Analytics from "./pages/Analytics";
-import DecisionSimulator from "./pages/DecisionSimulator";
-import WeeklyReport from "./pages/WeeklyReport";
-import LifeProgressMap from "./pages/LifeProgressMap";
-import LifeScorePage from "./pages/LifeScorePage";
-import SettingsPage from "./pages/SettingsPage";
-import HabitsPage from "./pages/HabitsPage";
-import VoiceNotesPage from "./pages/VoiceNotesPage";
-import TemplateLibrary from "./pages/TemplateLibrary";
-import DeveloperPage from "./pages/DeveloperPage";
-import TeamsPage from "./pages/TeamsPage";
-import ReferralsPage from "./pages/ReferralsPage";
-import IntegrationsPage from "./pages/IntegrationsPage";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+// Lazy load heavy pages
+const Goals = lazy(() => import("./pages/Goals"));
+const DailyPlanner = lazy(() => import("./pages/DailyPlanner"));
+const FocusMode = lazy(() => import("./pages/FocusMode"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const DecisionSimulator = lazy(() => import("./pages/DecisionSimulator"));
+const WeeklyReport = lazy(() => import("./pages/WeeklyReport"));
+const LifeProgressMap = lazy(() => import("./pages/LifeProgressMap"));
+const LifeScorePage = lazy(() => import("./pages/LifeScorePage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const HabitsPage = lazy(() => import("./pages/HabitsPage"));
+const VoiceNotesPage = lazy(() => import("./pages/VoiceNotesPage"));
+const TemplateLibrary = lazy(() => import("./pages/TemplateLibrary"));
+const DeveloperPage = lazy(() => import("./pages/DeveloperPage"));
+const TeamsPage = lazy(() => import("./pages/TeamsPage"));
+const ReferralsPage = lazy(() => import("./pages/ReferralsPage"));
+const IntegrationsPage = lazy(() => import("./pages/IntegrationsPage"));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 2, // 2 min - reduce refetches
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function PageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-[40vh]">
+      <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
-      <AppLayout>{children}</AppLayout>
+      <AppLayout>
+        <Suspense fallback={<PageLoader />}>{children}</Suspense>
+      </AppLayout>
     </AuthGuard>
   );
 }
