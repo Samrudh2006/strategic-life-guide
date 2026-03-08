@@ -12,7 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTasks } from "@/hooks/useTasks";
 import { useGoals } from "@/hooks/useGoals";
 import { useFocusStats } from "@/hooks/useFocusSessions";
-import { useHabits, useHabitCompletions } from "@/hooks/useHabits";
+import { useHabits, useHabitCompletions, calculateStreak } from "@/hooks/useHabits";
 import { useNotifications } from "@/hooks/useNotifications";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -159,19 +159,7 @@ Keep each bullet to 1 short sentence.`,
       {(() => {
         const streaks = habits?.map(h => ({
           title: h.title,
-          streak: completions ? (() => {
-            const dates = completions.filter(c => c.habit_id === h.id).map(c => c.completed_date).sort().reverse();
-            let count = 0;
-            const today = new Date();
-            for (let i = 0; i < dates.length; i++) {
-              const d = new Date(dates[i]);
-              const expected = new Date(today);
-              expected.setDate(expected.getDate() - i);
-              if (d.toDateString() === expected.toDateString()) count++;
-              else break;
-            }
-            return count;
-          })() : 0,
+          streak: completions ? calculateStreak(completions, h.id) : 0,
           color: h.color || "primary",
         })).filter(s => s.streak > 0) || [];
 
