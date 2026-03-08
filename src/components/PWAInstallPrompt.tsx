@@ -67,7 +67,7 @@ export default function PWAInstallPrompt() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 20 }}
-          className="fixed bottom-20 left-4 right-4 md:bottom-6 md:left-auto md:right-24 z-40 md:w-80"
+          className="fixed bottom-[5.5rem] left-4 right-4 md:bottom-6 md:left-auto md:right-24 z-40 md:w-80"
         >
           <div className="glass-card rounded-2xl p-4 border border-primary/20 shadow-[0_10px_40px_-10px_hsl(var(--primary)/0.3)]">
             <div className="flex items-start gap-3">
@@ -101,7 +101,7 @@ export default function PWAInstallPrompt() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 20 }}
-        className="fixed bottom-20 left-4 right-4 md:bottom-6 md:left-auto md:right-24 z-40 md:w-80"
+        className="fixed bottom-[5.5rem] left-4 right-4 md:bottom-6 md:left-auto md:right-24 z-40 md:w-80"
       >
         <div className="glass-card rounded-2xl p-4 border border-primary/20 shadow-[0_10px_40px_-10px_hsl(var(--primary)/0.3)]">
           <div className="flex items-start gap-3">

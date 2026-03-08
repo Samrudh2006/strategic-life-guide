@@ -149,7 +149,7 @@ export default function FloatingChat() {
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
             onClick={() => setOpen(true)}
-            className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-[0_0_30px_-5px_hsl(var(--primary)/0.5)] hover:shadow-[0_0_40px_-5px_hsl(var(--primary)/0.7)] hover:scale-105 transition-all duration-300 max-md:bottom-20 max-md:right-4 max-md:h-12 max-md:w-12"
+            className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-[0_0_30px_-5px_hsl(var(--primary)/0.5)] hover:shadow-[0_0_40px_-5px_hsl(var(--primary)/0.7)] hover:scale-105 transition-all duration-300 max-md:bottom-[5.5rem] max-md:right-4 max-md:h-12 max-md:w-12"
           >
             <Brain className="h-6 w-6 max-md:h-5 max-md:w-5" />
             <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-chief-amber animate-pulse" />
@@ -165,7 +165,7 @@ export default function FloatingChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-6 right-6 z-50 w-[380px] h-[520px] max-md:inset-0 max-md:w-full max-md:h-full max-md:rounded-none max-md:bottom-0 max-md:right-0 rounded-2xl border border-border/50 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-15px_hsl(0_0%_0%/0.6)] flex flex-col overflow-hidden"
+            className="fixed bottom-6 right-6 z-50 w-[380px] h-[520px] max-md:inset-x-0 max-md:bottom-0 max-md:top-0 max-md:w-full max-md:h-full max-md:rounded-none rounded-2xl border border-border/50 bg-background/95 backdrop-blur-2xl shadow-[0_20px_60px_-15px_hsl(0_0%_0%/0.6)] flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-border/30 bg-card/50">
@@ -249,7 +249,7 @@ export default function FloatingChat() {
             </div>
 
             {/* Input */}
-            <div className="p-3 border-t border-border/30 bg-card/30">
+            <div className="p-3 border-t border-border/30 bg-card/30 safe-area-bottom">
               <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
                 <input
                   ref={inputRef}

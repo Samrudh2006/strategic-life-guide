@@ -115,23 +115,23 @@ Keep each bullet to 1 short sentence.`,
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-4 md:space-y-6">
       {/* Greeting */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
-        <h1 className="text-2xl lg:text-3xl font-bold font-display text-foreground">
+        <h1 className="text-xl md:text-2xl lg:text-3xl font-bold font-display text-foreground">
           {getGreeting()}, <span className="gradient-text">{userName}</span>
         </h1>
-        <p className="text-muted-foreground mt-1.5 text-sm">
+        <p className="text-muted-foreground mt-1 text-xs md:text-sm">
           Your AI Chief of Staff is ready. Here's your strategic briefing.
         </p>
       </motion.div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
         {[
           { label: "Focus Hours", value: `${totalHours}h`, icon: Clock, color: "text-chief-blue", bg: "bg-chief-blue/10" },
           { label: "Tasks Done", value: `${completedTasks.length}/${tasks?.length || 0}`, icon: CheckCircle2, color: "text-primary", bg: "bg-primary/10" },
@@ -144,15 +144,15 @@ Keep each bullet to 1 short sentence.`,
             variants={fadeUp}
             initial="hidden"
             animate="visible"
-            className="stat-card rounded-xl"
+            className="stat-card rounded-xl !p-3 md:!p-4"
           >
-            <div className="flex items-center justify-between mb-3">
-              <div className={`h-9 w-9 rounded-xl ${stat.bg} flex items-center justify-center`}>
-                <stat.icon className={`h-4 w-4 ${stat.color}`} />
+            <div className="flex items-center justify-between mb-2 md:mb-3">
+              <div className={`h-7 w-7 md:h-9 md:w-9 rounded-lg md:rounded-xl ${stat.bg} flex items-center justify-center`}>
+                <stat.icon className={`h-3.5 w-3.5 md:h-4 md:w-4 ${stat.color}`} />
               </div>
             </div>
-            <p className="text-2xl font-bold font-display text-foreground">{stat.value}</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5 uppercase tracking-wider">{stat.label}</p>
+            <p className="text-lg md:text-2xl font-bold font-display text-foreground">{stat.value}</p>
+            <p className="text-[10px] md:text-[11px] text-muted-foreground mt-0.5 uppercase tracking-wider">{stat.label}</p>
           </motion.div>
         ))}
       </div>
@@ -198,13 +198,13 @@ Keep each bullet to 1 short sentence.`,
         );
       })()}
 
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-3 gap-3 md:gap-4">
         <motion.div
           custom={4}
           variants={fadeUp}
           initial="hidden"
           animate="visible"
-          className="glass-card rounded-xl p-5 lg:col-span-2"
+          className="glass-card rounded-xl p-4 md:p-5 lg:col-span-2"
         >
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
@@ -273,9 +273,9 @@ Keep each bullet to 1 short sentence.`,
         variants={fadeUp}
         initial="hidden"
         animate="visible"
-        className="glass-card rounded-xl p-5"
+        className="glass-card rounded-xl p-4 md:p-5"
       >
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center justify-between mb-3 md:mb-5">
           <div className="flex items-center gap-2.5">
             <div className="h-7 w-7 rounded-lg bg-chief-purple/10 flex items-center justify-center">
               <Target className="h-3.5 w-3.5 text-chief-purple" />
