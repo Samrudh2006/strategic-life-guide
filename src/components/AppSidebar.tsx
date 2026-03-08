@@ -7,8 +7,12 @@ import {
   Settings,
   Brain,
   Sparkles,
+  LogOut,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
+import { useLocation, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { useLocation } from "react-router-dom";
 import {
   Sidebar,
