@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,7 +31,7 @@ RESPONSE RULES:
 - Max 3-5 key points per response — concise but impactful
 - Sound like a confident strategist, not a generic AI
 - When uncertain, say so — but always provide your best strategic assessment
-- Reference the user's actual data (goals, tasks, patterns) whenever available
+- ALWAYS reference the user's actual data (goals, tasks, habits, patterns) when available — this is what makes you valuable
 
 WHAT MAKES YOU DIFFERENT FROM OTHER AI:
 - You don't just answer questions — you proactively identify what the user SHOULD be thinking about
@@ -51,18 +52,68 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Build context-aware system prompt
+    // Build context-aware system prompt with live user data
     let systemPrompt = CHIEF_SYSTEM_PROMPT;
     
-    if (context) {
-      systemPrompt += `\n\nUser Context:
+    // Try to fetch live user data for context-awareness
+    const authHeader = req.headers.get("Authorization");
+    let liveContext = "";
+    
+    if (authHeader) {
+      try {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+        const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+        const supabase = createClient(supabaseUrl, supabaseKey, {
+          global: { headers: { Authorization: authHeader } },
+        });
+
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          const [goalsRes, tasksRes, habitsRes, prefsRes, sessionsRes] = await Promise.all([
+            supabase.from("goals").select("title, progress, category, priority").eq("user_id", user.id).limit(10),
+            supabase.from("tasks").select("title, priority, status, scheduled_date").eq("user_id", user.id).limit(20),
+            supabase.from("habits").select("title, frequency, target_per_week").eq("user_id", user.id).limit(10),
+            supabase.from("user_preferences").select("*").eq("user_id", user.id).single(),
+            supabase.from("focus_sessions").select("duration_minutes, started_at").eq("user_id", user.id).order("started_at", { ascending: false }).limit(20),
+          ]);
+
+          const goals = goalsRes.data || [];
+          const tasks = tasksRes.data || [];
+          const habits = habitsRes.data || [];
+          const prefs = prefsRes.data;
+          const sessions = sessionsRes.data || [];
+
+          const pendingTasks = tasks.filter(t => t.status !== "completed");
+          const completedTasks = tasks.filter(t => t.status === "completed");
+          const totalFocusHours = (sessions.reduce((a, s) => a + (s.duration_minutes || 0), 0) / 60).toFixed(1);
+
+          liveContext = `\n\nUSER'S LIVE DATA (use this to give personalized advice):
+📎 Goals (${goals.length}): ${goals.map(g => `${g.title} [${g.progress}% done, ${g.category}, ${g.priority} priority]`).join(" | ") || "None set"}
+📋 Pending Tasks (${pendingTasks.length}): ${pendingTasks.slice(0, 8).map(t => `${t.title} [${t.priority}]`).join(" | ") || "None"}
+✅ Completed Tasks: ${completedTasks.length}
+🔥 Habits (${habits.length}): ${habits.map(h => `${h.title} [${h.frequency}, ${h.target_per_week}x/week]`).join(" | ") || "None"}
+⏱️ Recent Focus: ${totalFocusHours}h across ${sessions.length} sessions
+⚡ Peak Hours: ${prefs?.peak_hours || "morning"}
+🎯 Main Goals: ${prefs?.main_goals?.join(", ") || "Not specified"}
+⚠️ Challenges: ${prefs?.challenges?.join(", ") || "Not specified"}
+🕐 Focus Hours/Day Target: ${prefs?.focus_hours || 4}h`;
+        }
+      } catch (e) {
+        console.log("Could not fetch live context:", e);
+      }
+    }
+    
+    // Fallback to passed context
+    if (!liveContext && context) {
+      liveContext = `\n\nUser Context:
 - Goals: ${context.goals?.join(", ") || "Not specified"}
 - Focus hours per day: ${context.focusHours || 4} hours
 - Peak hours: ${context.peakHours || "morning"}
 - Challenges: ${context.challenges?.join(", ") || "Not specified"}`;
     }
 
-    // Different modes for different features
+    systemPrompt += liveContext;
+
     const body: any = {
       model: "google/gemini-3-flash-preview",
       messages: [
@@ -71,117 +122,63 @@ serve(async (req) => {
       ],
     };
 
-    // For structured outputs, use tool calling
+    // Structured outputs for specific types
     if (type === "priorities") {
-      body.tools = [
-        {
-          type: "function",
-          function: {
-            name: "analyze_priorities",
-            description: "Analyze tasks and return top 3 priorities with strategic advice",
-            parameters: {
-              type: "object",
-              properties: {
-                topPriorities: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      task: { type: "string" },
-                      reason: { type: "string" },
-                      impact: { type: "string", enum: ["high", "medium", "low"] },
-                    },
-                    required: ["task", "reason", "impact"],
-                  },
-                  maxItems: 3,
-                },
-                warnings: {
-                  type: "array",
-                  items: { type: "string" },
-                },
-                strategicAdvice: { type: "string" },
-                goalAlignment: {
-                  type: "object",
-                  properties: {
-                    score: { type: "number" },
-                    feedback: { type: "string" },
-                  },
-                },
-              },
-              required: ["topPriorities", "strategicAdvice"],
+      body.tools = [{
+        type: "function",
+        function: {
+          name: "analyze_priorities",
+          description: "Analyze tasks and return top 3 priorities with strategic advice",
+          parameters: {
+            type: "object",
+            properties: {
+              topPriorities: { type: "array", items: { type: "object", properties: { task: { type: "string" }, reason: { type: "string" }, impact: { type: "string", enum: ["high", "medium", "low"] } }, required: ["task", "reason", "impact"] }, maxItems: 3 },
+              warnings: { type: "array", items: { type: "string" } },
+              strategicAdvice: { type: "string" },
+              goalAlignment: { type: "object", properties: { score: { type: "number" }, feedback: { type: "string" } } },
             },
+            required: ["topPriorities", "strategicAdvice"],
           },
         },
-      ];
+      }];
       body.tool_choice = { type: "function", function: { name: "analyze_priorities" } };
     } else if (type === "decision") {
-      body.tools = [
-        {
-          type: "function",
-          function: {
-            name: "analyze_decision",
-            description: "Analyze a decision with options and provide strategic guidance",
-            parameters: {
-              type: "object",
-              properties: {
-                analysis: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      option: { type: "string" },
-                      pros: { type: "array", items: { type: "string" } },
-                      cons: { type: "array", items: { type: "string" } },
-                      shortTermImpact: { type: "string" },
-                      longTermImpact: { type: "string" },
-                      alignmentWithGoals: { type: "string" },
-                    },
-                    required: ["option", "pros", "cons", "shortTermImpact", "longTermImpact"],
-                  },
-                },
-                recommendation: { type: "string" },
-                keyConsideration: { type: "string" },
-              },
-              required: ["analysis", "recommendation"],
+      body.tools = [{
+        type: "function",
+        function: {
+          name: "analyze_decision",
+          description: "Analyze a decision with options and provide strategic guidance",
+          parameters: {
+            type: "object",
+            properties: {
+              analysis: { type: "array", items: { type: "object", properties: { option: { type: "string" }, pros: { type: "array", items: { type: "string" } }, cons: { type: "array", items: { type: "string" } }, shortTermImpact: { type: "string" }, longTermImpact: { type: "string" }, alignmentWithGoals: { type: "string" } }, required: ["option", "pros", "cons", "shortTermImpact", "longTermImpact"] } },
+              recommendation: { type: "string" },
+              keyConsideration: { type: "string" },
             },
+            required: ["analysis", "recommendation"],
           },
         },
-      ];
+      }];
       body.tool_choice = { type: "function", function: { name: "analyze_decision" } };
     } else if (type === "schedule") {
-      body.tools = [
-        {
-          type: "function",
-          function: {
-            name: "create_schedule",
-            description: "Create an optimized daily schedule",
-            parameters: {
-              type: "object",
-              properties: {
-                schedule: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      timeBlock: { type: "string" },
-                      task: { type: "string" },
-                      duration: { type: "string" },
-                      energyLevel: { type: "string", enum: ["high", "medium", "low"] },
-                    },
-                    required: ["timeBlock", "task", "duration"],
-                  },
-                },
-                overloadWarning: { type: "boolean" },
-                adjustmentSuggestions: { type: "array", items: { type: "string" } },
-              },
-              required: ["schedule"],
+      body.tools = [{
+        type: "function",
+        function: {
+          name: "create_schedule",
+          description: "Create an optimized daily schedule",
+          parameters: {
+            type: "object",
+            properties: {
+              schedule: { type: "array", items: { type: "object", properties: { timeBlock: { type: "string" }, task: { type: "string" }, duration: { type: "string" }, energyLevel: { type: "string", enum: ["high", "medium", "low"] } }, required: ["timeBlock", "task", "duration"] } },
+              overloadWarning: { type: "boolean" },
+              adjustmentSuggestions: { type: "array", items: { type: "string" } },
             },
+            required: ["schedule"],
           },
         },
-      ];
+      }];
       body.tool_choice = { type: "function", function: { name: "create_schedule" } };
     } else {
-      // Streaming for chat/advice
       body.stream = true;
     }
 
@@ -196,49 +193,28 @@ serve(async (req) => {
 
     if (!response.ok) {
       if (response.status === 429) {
-        return new Response(
-          JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }),
-          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }), { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       if (response.status === 402) {
-        return new Response(
-          JSON.stringify({ error: "AI credits depleted. Please add funds to continue." }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+        return new Response(JSON.stringify({ error: "AI credits depleted." }), { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const errorText = await response.text();
       console.error("AI gateway error:", response.status, errorText);
-      return new Response(
-        JSON.stringify({ error: "AI service temporarily unavailable" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "AI service temporarily unavailable" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // For tool calls, parse and return structured data
     if (type === "priorities" || type === "decision" || type === "schedule") {
       const data = await response.json();
       const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
       if (toolCall?.function?.arguments) {
-        return new Response(toolCall.function.arguments, {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return new Response(toolCall.function.arguments, { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
-      return new Response(
-        JSON.stringify({ error: "Failed to get structured response" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "Failed to get structured response" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // For streaming chat
-    return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-    });
+    return new Response(response.body, { headers: { ...corsHeaders, "Content-Type": "text/event-stream" } });
   } catch (error) {
     console.error("chief-ai error:", error);
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });

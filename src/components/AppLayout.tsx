@@ -2,6 +2,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import FloatingChat from "@/components/FloatingChat";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,6 +29,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
       <MobileBottomNav />
       <FloatingChat />
+      <PWAInstallPrompt />
     </SidebarProvider>
   );
 }
