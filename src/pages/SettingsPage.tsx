@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { User, Bell, Brain, Shield, Save, Loader2, LogOut, Sparkles, Palette } from "lucide-react";
+import { User, Bell, Brain, Shield, Save, Loader2, LogOut, Sparkles, Palette, Moon, Sun, Monitor } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useTheme } from "next-themes";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
