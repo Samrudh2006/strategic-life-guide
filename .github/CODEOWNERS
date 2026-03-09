@@ -1,0 +1,29 @@
+# ChiefAI Code Owners
+# These owners will be requested for review when someone opens a PR
+
+# Global owners - will be requested for all PRs
+* @yourusername
+
+# Frontend components
+/src/components/ @yourusername
+/src/pages/ @yourusername
+
+# Backend / Edge Functions
+/supabase/ @yourusername
+
+# Documentation
+*.md @yourusername
+/docs/ @yourusername
+
+# Configuration files
+*.config.js @yourusername
+*.config.ts @yourusername
+tailwind.config.ts @yourusername
+vite.config.ts @yourusername
+
+# CI/CD
+/.github/ @yourusername
+
+# Security-sensitive files
+SECURITY.md @yourusername
+/supabase/functions/ @yourusername
