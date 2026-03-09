@@ -7,6 +7,7 @@ import {
   Flame, Bell, Mic,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useChiefAI } from "@/hooks/useChiefAI";
 import { useAuth } from "@/hooks/useAuth";
 import { useTasks } from "@/hooks/useTasks";
