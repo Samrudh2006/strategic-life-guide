@@ -112,9 +112,9 @@ export default function LandingPage() {
       <section ref={heroRef} className="relative pt-16 min-h-screen flex items-center">
         {/* Background Image */}
         <motion.div style={{ y: heroY }} className="absolute inset-0 z-0">
-          <img src={heroBg} alt="" className="w-full h-full object-cover opacity-60" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/50 to-background" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/30 via-transparent to-background/30" />
+          <img src={heroBg} alt="" className="w-full h-full object-cover opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/30 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/10 via-transparent to-background/10" />
         </motion.div>
 
         {/* Animated orbs */}
