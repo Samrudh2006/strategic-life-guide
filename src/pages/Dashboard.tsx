@@ -7,6 +7,7 @@ import {
   Flame, Bell, Mic,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useChiefAI } from "@/hooks/useChiefAI";
 import { useAuth } from "@/hooks/useAuth";
 import { useTasks } from "@/hooks/useTasks";
@@ -105,10 +106,81 @@ Keep each bullet to 1 short sentence.`,
 
   if (isLoading) {
     return (
-      <div className="p-6 lg:p-8 flex items-center justify-center min-h-[50vh]">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
-          <p className="text-xs text-muted-foreground">Loading your briefing...</p>
+      <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-4 md:space-y-6">
+        {/* Greeting Skeleton */}
+        <div className="space-y-2">
+          <Skeleton className="h-8 md:h-10 w-48 md:w-64" />
+          <Skeleton className="h-3 md:h-4 w-64 md:w-80" />
+        </div>
+
+        {/* Stats Row Skeleton */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="stat-card rounded-xl !p-3 md:!p-4 space-y-3">
+              <Skeleton className="h-7 w-7 md:h-9 md:w-9 rounded-lg md:rounded-xl" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-6 md:h-8 w-16" />
+                <Skeleton className="h-2.5 md:h-3 w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Main Content Skeleton */}
+        <div className="grid lg:grid-cols-3 gap-3 md:gap-4">
+          {/* Today's Focus Skeleton */}
+          <div className="glass-card rounded-xl p-4 md:p-5 lg:col-span-2">
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-2.5">
+                <Skeleton className="h-7 w-7 rounded-lg" />
+                <Skeleton className="h-5 w-32" />
+              </div>
+              <Skeleton className="h-8 w-20 rounded-md" />
+            </div>
+            <div className="space-y-2.5">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-[52px] w-full rounded-xl" />
+              ))}
+            </div>
+          </div>
+
+          {/* Daily Briefing Skeleton */}
+          <div className="glass-card rounded-xl p-4 md:p-5">
+            <div className="flex items-center gap-2.5 mb-5">
+              <Skeleton className="h-8 w-8 rounded-lg" />
+              <Skeleton className="h-5 w-32" />
+            </div>
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex gap-3">
+                  <Skeleton className="h-5 w-5 rounded-full flex-shrink-0" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-3.5 w-full" />
+                    <Skeleton className="h-3.5 w-4/5" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Goals Overview Skeleton */}
+        <div className="glass-card rounded-xl p-4 md:p-5">
+          <div className="flex items-center justify-between mb-4 md:mb-5">
+            <div className="flex items-center gap-2.5">
+              <Skeleton className="h-7 w-7 rounded-lg" />
+              <Skeleton className="h-5 w-32" />
+            </div>
+            <Skeleton className="h-8 w-20 rounded-md" />
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="p-4 rounded-xl bg-secondary/30 border border-border/20 flex flex-col items-center justify-center space-y-2">
+                <Skeleton className="h-8 w-16" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
